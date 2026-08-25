@@ -1,0 +1,6 @@
+{
+  "name": "Fridge-to-Feast AI",
+  "description": "Smart Recipe Generator & Food Waste Reducer powered by Gemini Vision AI",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
