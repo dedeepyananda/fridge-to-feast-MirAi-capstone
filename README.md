@@ -1,6 +1,6 @@
 # Fridge-to-Feast AI 🍳
 ### Smart Recipe Generator & Food Waste Reducer
-*MirAI School of Technology – Final AI Capstone Project (3rd Year CSE)*
+*MirAI School of Technology – Final AI Capstone Project*
 APP link: https://fridge-to-feast-ai.ai.studio
 [![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://streamlit.io)
 [![Gemini 3.7 Flash](https://img.shields.io/badge/AI-Gemini%203.7%20Flash-blue.svg)](https://ai.google.dev/)
@@ -121,22 +121,8 @@ GEMINI_API_KEY = "your_gemini_api_key_here"
 ```
 5. Click **Deploy**.
 
----
-
-## 📊 MirAI Capstone Evaluation Rubric Alignment
-
-| Rubric Criteria | Marks | Implementation in Fridge-to-Feast AI |
-| :--- | :--- | :--- |
-| **Technical Implementation** | 25 | Modular Python, `st.session_state`, `st.data_editor`, `st.form`, zero runtime crashes |
-| **AI & Prompt Engineering** | 20 | Gemini 3.7 Flash multimodal vision, strict JSON schemas, anti-hallucination prompts |
-| **UI/UX & Visualization** | 20 | Dark-theme UI, KPI metric cards, Matplotlib charts, step-by-step culinary expanders |
-| **Deployment** | 15 | Streamlit Community Cloud & Cloud Run container ready |
-| **GitHub Repository** | 10 | Clean repo structure, complete `.gitignore`, comprehensive README |
-| **System Design** | 10 | Mermaid workflow diagram, data lifecycle, and sustainability formula |
-
----
 
 ## 👨‍💻 Author & Acknowledgments
 - **Project**: MirAI School of Technology AI Capstone
-- **Student**: 3rd Year Computer Science & Engineering
+- **Student**: Dedeepya Nanda
 - **Model**: Google Gemini 3.7 Flash
