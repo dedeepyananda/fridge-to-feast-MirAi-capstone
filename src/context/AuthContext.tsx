@@ -202,13 +202,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     setIsDomainModalOpen(false);
     try {
       setCloudSyncStatus("syncing");
-      const email = customEmail?.trim() || "nanda.dedeepya@gmail.com";
+      const email = customEmail?.trim() || "chef.user@smartfridge.ai";
       const displayName =
         customName?.trim() ||
-        email
-          .split("@")[0]
-          .replace(/[._]/g, " ")
-          .replace(/\b\w/g, (l) => l.toUpperCase());
+        (email.includes("@")
+          ? email
+              .split("@")[0]
+              .replace(/[._]/g, " ")
+              .replace(/\b\w/g, (l) => l.toUpperCase())
+          : "Smart Chef");
 
       const googleUser: DemoUser = {
         uid: `google-${email.replace(/[^a-zA-Z0-9]/g, "_")}`,

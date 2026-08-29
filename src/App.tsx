@@ -265,29 +265,42 @@ export default function App() {
   // Standalone Login View (Appears First on load/visit)
   if (!user) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 font-sans transition-colors">
-        <LoginPage
-          onEnterApp={handleEnterApp}
-          onOpenTour={() => setIsTourOpen(true)}
-        />
-        <InteractiveTourModal
-          isOpen={isTourOpen}
-          onClose={() => setIsTourOpen(false)}
-          onNavigate={(page) => {
-            handleEnterApp();
-            setCurrentPage(page);
-          }}
-        />
-        <UnauthorizedDomainModal />
-        <LanguageSelectorModal />
+      <div className="relative min-h-screen bg-slate-100 dark:bg-[#090e17] font-sans transition-colors overflow-hidden">
+        {/* Ambient Glowing Orbs for Glassmorphic Refraction */}
+        <div className="fixed -top-32 -left-32 w-[34rem] h-[34rem] bg-emerald-500/20 dark:bg-emerald-500/25 rounded-full blur-[100px] pointer-events-none animate-glow-slow" />
+        <div className="fixed top-1/4 -right-32 w-[36rem] h-[36rem] bg-sky-500/20 dark:bg-sky-500/25 rounded-full blur-[110px] pointer-events-none animate-glow-reverse" />
+        <div className="fixed -bottom-40 left-1/3 w-[40rem] h-[40rem] bg-purple-500/15 dark:bg-purple-500/20 rounded-full blur-[120px] pointer-events-none animate-glow-slow" />
+
+        <div className="relative z-10">
+          <LoginPage
+            onEnterApp={handleEnterApp}
+            onOpenTour={() => setIsTourOpen(true)}
+          />
+          <InteractiveTourModal
+            isOpen={isTourOpen}
+            onClose={() => setIsTourOpen(false)}
+            onNavigate={(page) => {
+              handleEnterApp();
+              setCurrentPage(page);
+            }}
+          />
+          <UnauthorizedDomainModal />
+          <LanguageSelectorModal />
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="flex h-screen w-full bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 overflow-hidden font-sans transition-colors">
+    <div className="relative flex h-screen w-full bg-slate-100 dark:bg-[#090e17] text-slate-900 dark:text-slate-100 overflow-hidden font-sans transition-colors">
+      {/* Ambient Lighting Orbs for Deep Refraction behind Glass panels */}
+      <div className="fixed -top-40 -left-40 w-[38rem] h-[38rem] bg-emerald-500/20 dark:bg-emerald-500/25 rounded-full blur-[110px] pointer-events-none animate-glow-slow" />
+      <div className="fixed top-1/3 -right-40 w-[42rem] h-[42rem] bg-sky-500/20 dark:bg-sky-500/25 rounded-full blur-[120px] pointer-events-none animate-glow-reverse" />
+      <div className="fixed -bottom-40 left-1/4 w-[45rem] h-[45rem] bg-purple-500/15 dark:bg-purple-600/20 rounded-full blur-[130px] pointer-events-none animate-glow-slow" />
+      <div className="fixed bottom-20 -right-20 w-80 h-80 bg-rose-500/10 dark:bg-rose-500/15 rounded-full blur-[90px] pointer-events-none animate-glow-reverse" />
+
       {/* Desktop Sidebar */}
-      <div className="hidden md:flex shrink-0">
+      <div className="relative z-20 hidden md:flex shrink-0">
         <Sidebar
           currentPage={currentPage}
           onNavigate={handleNavigate}
@@ -302,8 +315,8 @@ export default function App() {
 
       {/* Mobile Drawer */}
       {isMobileMenuOpen && (
-        <div className="fixed inset-0 z-50 flex md:hidden bg-slate-950/60 backdrop-blur-sm">
-          <div className="w-64 h-full bg-white dark:bg-slate-950 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex md:hidden bg-slate-950/60 backdrop-blur-md">
+          <div className="w-64 h-full bg-white/90 dark:bg-slate-950/90 backdrop-blur-2xl shadow-2xl border-r border-white/20 dark:border-white/10">
             <Sidebar
               currentPage={currentPage}
               onNavigate={handleNavigate}
@@ -326,25 +339,25 @@ export default function App() {
       )}
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col h-full overflow-hidden bg-slate-50 dark:bg-slate-950">
-        {/* Header Bar */}
-        <header className="flex items-center justify-between px-4 py-3 bg-white dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 shrink-0 transition-colors">
+      <div className="relative z-10 flex-1 flex flex-col h-full overflow-hidden">
+        {/* Glass Header Bar */}
+        <header className="glass-header flex items-center justify-between px-4 py-3 bg-white/70 dark:bg-slate-950/70 backdrop-blur-2xl border-b border-white/60 dark:border-white/10 shrink-0 transition-colors">
           <div className="flex items-center gap-3">
             <button
               onClick={() => setIsMobileMenuOpen(true)}
-              className="md:hidden p-1.5 rounded-lg bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer border border-slate-200 dark:border-slate-800"
+              className="md:hidden p-1.5 rounded-xl bg-white/60 dark:bg-slate-900/60 backdrop-blur-md text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer border border-white/60 dark:border-white/10 shadow-sm"
             >
               <Menu className="w-5 h-5" />
             </button>
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-emerald-500 via-teal-500 to-emerald-600 flex items-center justify-center shadow-md shadow-emerald-500/20 text-white shrink-0">
+              <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-emerald-500 via-teal-500 to-emerald-600 flex items-center justify-center shadow-md shadow-emerald-500/30 text-white shrink-0 border border-white/30">
                 <ChefHat className="w-4 h-4 text-white" />
               </div>
               <div className="flex flex-col sm:flex-row sm:items-center sm:gap-2">
                 <span className="font-extrabold text-slate-900 dark:text-white text-sm md:text-base tracking-tight leading-tight">
                   SmartFridge Chef
                 </span>
-                <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/40 px-2 py-0.5 rounded-full">
+                <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 dark:text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-full backdrop-blur-md">
                   <Sparkles className="w-3 h-3 text-emerald-600 dark:text-emerald-400" /> Zero Food Waste AI
                 </span>
               </div>
@@ -357,7 +370,7 @@ export default function App() {
               id="btn-header-language"
               type="button"
               onClick={() => setIsLanguageModalOpen(true)}
-              className="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/70 dark:hover:bg-emerald-900/90 text-emerald-800 dark:text-emerald-300 hover:text-emerald-950 dark:hover:text-white border border-emerald-200 dark:border-emerald-800/60 flex items-center gap-1.5 text-xs font-semibold transition-all cursor-pointer shadow-sm"
+              className="px-2.5 py-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 hover:text-emerald-950 dark:hover:text-white border border-emerald-500/30 backdrop-blur-md flex items-center gap-1.5 text-xs font-semibold transition-all cursor-pointer shadow-sm"
               title="Select Indian Language"
             >
               <span className="text-sm">{currentLangMeta.flag}</span>
@@ -370,7 +383,7 @@ export default function App() {
               id="btn-header-interactive-tour"
               type="button"
               onClick={() => setIsTourOpen(true)}
-              className="px-2.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 dark:bg-sky-950/70 dark:hover:bg-sky-900/90 text-sky-800 dark:text-sky-300 hover:text-sky-950 dark:hover:text-white border border-sky-200 dark:border-sky-800/60 flex items-center gap-1.5 text-xs font-semibold transition-all cursor-pointer shadow-sm"
+              className="px-2.5 py-1.5 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 text-sky-800 dark:text-sky-300 hover:text-sky-950 dark:hover:text-white border border-sky-500/30 backdrop-blur-md flex items-center gap-1.5 text-xs font-semibold transition-all cursor-pointer shadow-sm"
               title="See Interactive Demo & Tour"
             >
               <Play className="w-3.5 h-3.5 fill-sky-600/30 dark:fill-sky-400/30 text-sky-600 dark:text-sky-400" />
@@ -382,12 +395,12 @@ export default function App() {
               id="btn-quick-theme-toggle"
               type="button"
               onClick={toggleTheme}
-              className="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-900 dark:hover:bg-slate-850 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-800 flex items-center gap-2 text-xs font-semibold transition-all cursor-pointer shadow-sm"
+              className="px-2.5 py-1.5 rounded-xl bg-white/60 hover:bg-white/80 dark:bg-slate-900/60 dark:hover:bg-slate-800/80 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white border border-white/60 dark:border-white/10 backdrop-blur-md flex items-center gap-2 text-xs font-semibold transition-all cursor-pointer shadow-sm"
               title={`Switch to ${effectiveTheme === "dark" ? "Light" : "Dark"} Mode`}
             >
               {effectiveTheme === "dark" ? (
                 <>
-                  <Sun className="w-4 h-4 text-amber-500 animate-fadeIn" />
+                  <Sun className="w-4 h-4 text-amber-400 animate-fadeIn" />
                   <span className="hidden sm:inline">Light Mode</span>
                 </>
               ) : (
@@ -398,7 +411,7 @@ export default function App() {
               )}
             </button>
 
-            <span className="text-[11px] font-bold text-emerald-800 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/40 px-2.5 py-1 rounded-lg">
+            <span className="text-[11px] font-bold text-emerald-800 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 backdrop-blur-md px-2.5 py-1 rounded-xl">
               {ingredients.length} {t.itemsInFridge ? t.itemsInFridge.split(" ")[0] : "items"}
             </span>
           </div>

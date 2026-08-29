@@ -82,8 +82,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
   // Google Quick inputs
   const [showQuickGoogleInput, setShowQuickGoogleInput] = useState(false);
-  const [customEmail, setCustomEmail] = useState("nanda.dedeepya@gmail.com");
-  const [customName, setCustomName] = useState("Nanda Dedeepya");
+  const [customEmail, setCustomEmail] = useState("");
+  const [customName, setCustomName] = useState("");
 
   // Email / Password State
   const [emailMode, setEmailMode] = useState<"signin" | "signup">("signin");
@@ -383,23 +383,56 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   const previewRecipe = getDynamicRecipe();
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col justify-between selection:bg-emerald-500 selection:text-white font-sans relative overflow-x-hidden transition-colors">
-      {/* Background Ambient Glows */}
-      <div className="absolute top-0 left-1/4 w-96 h-96 bg-sky-500/5 dark:bg-sky-600/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute top-1/3 right-10 w-96 h-96 bg-emerald-500/5 dark:bg-emerald-600/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-10 left-1/3 w-80 h-80 bg-indigo-500/5 dark:bg-indigo-600/10 rounded-full blur-3xl pointer-events-none" />
+    <div className="min-h-screen bg-slate-50 dark:bg-[#070b12] text-slate-900 dark:text-slate-100 flex flex-col justify-between selection:bg-emerald-500 selection:text-white font-sans relative overflow-x-hidden transition-colors">
+      {/* Background Layer 1: Crisp Culinary Grid Pattern with Radial Vignette */}
+      <div className="fixed inset-0 bg-culinary-grid opacity-70 dark:opacity-40 [mask-image:radial-gradient(ellipse_80%_80%_at_50%_35%,#000_60%,transparent_100%)] pointer-events-none" />
+
+      {/* Background Layer 2: Luminous Ambient Aurora Orbs */}
+      <div className="fixed -top-24 -left-20 w-[38rem] h-[38rem] bg-gradient-to-br from-emerald-500/20 via-teal-400/15 to-transparent rounded-full blur-[110px] pointer-events-none animate-glow-slow" />
+      <div className="fixed top-12 -right-24 w-[42rem] h-[42rem] bg-gradient-to-bl from-amber-400/15 via-orange-500/10 to-transparent rounded-full blur-[120px] pointer-events-none animate-glow-reverse" />
+      <div className="fixed top-1/2 left-1/3 w-[36rem] h-[36rem] bg-gradient-to-tr from-sky-500/20 via-cyan-400/10 to-transparent rounded-full blur-[130px] pointer-events-none animate-glow-slow" />
+      <div className="fixed -bottom-24 right-1/4 w-[34rem] h-[34rem] bg-gradient-to-tl from-purple-500/15 via-rose-400/10 to-transparent rounded-full blur-[120px] pointer-events-none animate-glow-reverse" />
+
+      {/* Background Layer 3: Floating Culinary Glass Badges (Subtle Decorative Micro-Elements) */}
+      <div className="hidden xl:flex absolute top-28 right-[12%] z-0 items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/70 dark:bg-slate-900/60 backdrop-blur-md border border-slate-200/80 dark:border-white/10 shadow-lg shadow-emerald-500/5 animate-float-slow pointer-events-none">
+        <span className="text-base">🥑</span>
+        <span className="text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+          Avocado • <strong className="text-emerald-700 dark:text-emerald-400">98% Fresh</strong>
+        </span>
+      </div>
+
+      <div className="hidden xl:flex absolute top-48 left-[5%] z-0 items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/70 dark:bg-slate-900/60 backdrop-blur-md border border-slate-200/80 dark:border-white/10 shadow-lg shadow-sky-500/5 animate-float-medium pointer-events-none">
+        <span className="text-base">🌿</span>
+        <span className="text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+          Zero Food Waste AI
+        </span>
+      </div>
+
+      <div className="hidden xl:flex absolute bottom-36 left-[8%] z-0 items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/70 dark:bg-slate-900/60 backdrop-blur-md border border-slate-200/80 dark:border-white/10 shadow-lg shadow-amber-500/5 animate-float-slow pointer-events-none">
+        <span className="text-base">✨</span>
+        <span className="text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+          14 Indian Regional Languages
+        </span>
+      </div>
+
+      <div className="hidden xl:flex absolute bottom-24 right-[8%] z-0 items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/70 dark:bg-slate-900/60 backdrop-blur-md border border-slate-200/80 dark:border-white/10 shadow-lg shadow-sky-500/5 animate-float-medium pointer-events-none">
+        <span className="text-base">⚡</span>
+        <span className="text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+          Recipe Formulated in <strong className="text-sky-700 dark:text-sky-400">10s</strong>
+        </span>
+      </div>
 
       {/* Top Navigation Bar */}
-      <header className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex items-center justify-between border-b border-slate-200 dark:border-slate-900">
+      <header className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex items-center justify-between border-b border-slate-200/70 dark:border-white/10 bg-white/60 dark:bg-slate-950/40 backdrop-blur-xl transition-all">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-emerald-500 via-teal-500 to-emerald-600 flex items-center justify-center shadow-md shadow-emerald-500/25 shrink-0">
+          <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-emerald-500 via-teal-500 to-emerald-600 flex items-center justify-center shadow-md shadow-emerald-500/25 shrink-0 ring-2 ring-white/50 dark:ring-emerald-400/20">
             <ChefHat className="w-5 h-5 text-white" />
           </div>
           <div>
             <span className="font-extrabold text-lg tracking-tight text-slate-900 dark:text-white">
               Fridge to Feast
             </span>
-            <span className="hidden sm:inline-block ml-2 text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-sky-500/10 text-emerald-800 dark:text-sky-400 border border-emerald-200 dark:border-sky-500/20">
+            <span className="hidden sm:inline-block ml-2 text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-sky-500/10 text-emerald-800 dark:text-sky-400 border border-emerald-200 dark:border-sky-500/20 shadow-xs">
               AI Vision 2.5
             </span>
           </div>
@@ -411,7 +444,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
             id="btn-login-header-language"
             type="button"
             onClick={() => setIsLanguageModalOpen(true)}
-            className="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/70 dark:hover:bg-emerald-900 text-emerald-800 dark:text-emerald-300 hover:text-emerald-950 dark:hover:text-white border border-emerald-200 dark:border-emerald-800/60 flex items-center gap-1.5 text-xs font-semibold transition-all cursor-pointer shadow-sm"
+            className="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/70 dark:hover:bg-emerald-900 text-emerald-800 dark:text-emerald-300 hover:text-emerald-950 dark:hover:text-white border border-emerald-200 dark:border-emerald-800/60 flex items-center gap-1.5 text-xs font-semibold transition-all cursor-pointer shadow-xs"
             title="Change Indian Language"
           >
             <span>{currentLangMeta.flag}</span>
@@ -422,7 +455,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
           <button
             type="button"
             onClick={onOpenTour}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 dark:bg-slate-900/90 dark:hover:bg-slate-800 text-sky-800 dark:text-sky-400 hover:text-sky-950 dark:hover:text-sky-300 border border-sky-200 dark:border-sky-800/40 text-xs font-semibold transition-all cursor-pointer shadow-sm"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 dark:bg-slate-900/90 dark:hover:bg-slate-800 text-sky-800 dark:text-sky-400 hover:text-sky-950 dark:hover:text-sky-300 border border-sky-200 dark:border-sky-800/40 text-xs font-semibold transition-all cursor-pointer shadow-xs"
           >
             <Play className="w-3.5 h-3.5 fill-sky-600/30 dark:fill-sky-400/30 text-sky-600 dark:text-sky-400" />
             <span className="hidden sm:inline">Interactive Demo</span>
@@ -448,7 +481,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
         {/* Left Column: Value Prop & Auth Controls */}
         <div className="lg:col-span-7 space-y-6">
           {/* Eyebrow badge */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 dark:bg-gradient-to-r dark:from-sky-500/10 dark:to-emerald-500/10 border border-emerald-200 dark:border-sky-500/20 text-xs font-semibold text-emerald-800 dark:text-sky-300">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border border-emerald-200/90 dark:border-sky-500/20 text-xs font-semibold text-emerald-800 dark:text-sky-300 shadow-sm">
             <Sparkles className="w-3.5 h-3.5 text-emerald-600 dark:text-sky-400 animate-pulse" />
             <span>Zero-Waste Cooking Powered by Gemini Vision AI</span>
           </div>
@@ -467,7 +500,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
           </div>
 
           {/* Authentication & Multi-Method Entry Card */}
-          <div className="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-7 shadow-xl dark:shadow-2xl backdrop-blur-xl space-y-4 max-w-lg">
+          <div className="bg-white/85 dark:bg-slate-900/75 border border-slate-200/80 dark:border-white/10 rounded-3xl p-5 sm:p-7 shadow-2xl backdrop-blur-2xl space-y-4 max-w-lg">
             <div className="space-y-1">
               <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center justify-between">
                 <span className="flex items-center gap-2">
@@ -634,43 +667,42 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                       <path fill="#34A853" d="M12 23.5c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3 0-5.5-2.3-6.4-5.2L1.9 16.5C3.7 20.2 7.5 23.5 12 23.5z" />
                     </svg>
                   )}
-                  <span>Sign In with Google (Official Popup)</span>
+                  <span>Sign In with Google</span>
                 </button>
 
                 {/* 1-Click Fast Google Sign-in / Custom Account option */}
-                <div className="bg-slate-950/60 border border-slate-800/80 rounded-2xl p-3 space-y-2">
+                <div className="bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 rounded-2xl p-3.5 space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-semibold text-slate-300 flex items-center gap-1.5">
-                      <UserCheck className="w-3.5 h-3.5 text-sky-400" />
-                      <span>Direct 1-Click Google Sign-In</span>
+                    <span className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                      <UserCheck className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
+                      <span>Instant Fast Demo Access</span>
                     </span>
                     <button
                       type="button"
                       onClick={() => setShowQuickGoogleInput(!showQuickGoogleInput)}
-                      className="text-[10px] text-sky-400 hover:text-sky-300 font-semibold cursor-pointer underline"
+                      className="text-[10px] text-sky-600 dark:text-sky-400 hover:underline font-semibold cursor-pointer"
                     >
-                      {showQuickGoogleInput ? "Hide Details" : "Change Account"}
+                      {showQuickGoogleInput ? "Use 1-Click Demo" : "Custom Demo Account"}
                     </button>
                   </div>
 
                   {showQuickGoogleInput ? (
-                    <form onSubmit={handleFastGoogleSignIn} className="space-y-2">
+                    <form onSubmit={(e) => { e.preventDefault(); handleFastGoogleSignIn(); }} className="space-y-2">
                       <div>
-                        <label className="text-[10px] text-slate-400 font-medium block mb-1">
-                          Google Email:
+                        <label className="text-[10px] text-slate-600 dark:text-slate-400 font-medium block mb-1">
+                          Account Email:
                         </label>
                         <input
                           id="input-login-google-email"
                           type="email"
                           value={customEmail}
                           onChange={(e) => setCustomEmail(e.target.value)}
-                          placeholder="your.email@gmail.com"
-                          className="w-full px-3 py-1.5 text-xs bg-slate-900 border border-slate-800 rounded-xl text-white focus:outline-none focus:border-sky-500"
-                          required
+                          placeholder="chef@example.com"
+                          className="w-full px-3 py-1.5 text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-xl text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-sky-500"
                         />
                       </div>
                       <div>
-                        <label className="text-[10px] text-slate-400 font-medium block mb-1">
+                        <label className="text-[10px] text-slate-600 dark:text-slate-400 font-medium block mb-1">
                           Display Name:
                         </label>
                         <input
@@ -678,8 +710,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                           type="text"
                           value={customName}
                           onChange={(e) => setCustomName(e.target.value)}
-                          placeholder="Your Name"
-                          className="w-full px-3 py-1.5 text-xs bg-slate-900 border border-slate-800 rounded-xl text-white focus:outline-none focus:border-sky-500"
+                          placeholder="Chef (Optional)"
+                          className="w-full px-3 py-1.5 text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-xl text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-sky-500"
                         />
                       </div>
                       <button
@@ -689,22 +721,22 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                         className="w-full py-2 bg-sky-600 hover:bg-sky-500 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer"
                       >
                         <Check className="w-3.5 h-3.5" />
-                        <span>Enter as {customEmail}</span>
+                        <span>Enter Kitchen</span>
                       </button>
                     </form>
                   ) : (
                     <button
                       id="btn-login-fast-direct"
                       type="button"
-                      onClick={() => handleFastGoogleSignIn()}
+                      onClick={() => handleFastGoogleSignIn("chef.demo@smartfridge.ai", "Smart Chef")}
                       disabled={isSigningIn}
-                      className="w-full py-2 px-3 bg-slate-900 hover:bg-slate-850 text-sky-300 hover:text-white border border-sky-900/60 hover:border-sky-500/60 rounded-xl text-xs font-semibold flex items-center justify-between transition-all cursor-pointer"
+                      className="w-full py-2.5 px-3 bg-white hover:bg-slate-100 dark:bg-slate-900 dark:hover:bg-slate-850 text-slate-800 dark:text-sky-300 border border-slate-300 dark:border-sky-900/60 hover:border-sky-500/60 rounded-xl text-xs font-semibold flex items-center justify-between transition-all cursor-pointer shadow-sm"
                     >
-                      <span className="truncate flex items-center gap-1.5">
-                        <span className="w-2 h-2 rounded-full bg-sky-400" />
-                        <span>Continue as <strong>{customEmail}</strong></span>
+                      <span className="truncate flex items-center gap-2">
+                        <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                        <span>1-Click Instant Demo Login</span>
                       </span>
-                      <ArrowRight className="w-3.5 h-3.5 shrink-0 opacity-80" />
+                      <ArrowRight className="w-3.5 h-3.5 shrink-0 text-slate-500 dark:text-sky-400" />
                     </button>
                   )}
                 </div>
@@ -715,14 +747,14 @@ export const LoginPage: React.FC<LoginPageProps> = ({
             {authMethod === "email" && (
               <div className="space-y-3 pt-1 animate-in fade-in-50">
                 {/* Mode toggle */}
-                <div className="flex bg-slate-950 p-1 rounded-xl border border-slate-800">
+                <div className="flex bg-slate-100 dark:bg-slate-950 p-1 rounded-xl border border-slate-200 dark:border-slate-800">
                   <button
                     type="button"
                     onClick={() => setEmailMode("signin")}
                     className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer ${
                       emailMode === "signin"
                         ? "bg-sky-600 text-white shadow-sm"
-                        : "text-slate-400 hover:text-white"
+                        : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                     }`}
                   >
                     Sign In
@@ -733,7 +765,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                     className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer ${
                       emailMode === "signup"
                         ? "bg-sky-600 text-white shadow-sm"
-                        : "text-slate-400 hover:text-white"
+                        : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                     }`}
                   >
                     Create Account
@@ -744,8 +776,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   <p
                     className={`text-[11px] p-2 rounded-lg font-medium ${
                       emailStatusMsg.type === "error"
-                        ? "bg-red-500/10 border border-red-500/30 text-red-300"
-                        : "bg-emerald-500/10 border border-emerald-500/30 text-emerald-300"
+                        ? "bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 text-red-700 dark:text-red-300"
+                        : "bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-300"
                     }`}
                   >
                     {emailStatusMsg.text}
@@ -755,7 +787,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 <form onSubmit={handleEmailSubmit} className="space-y-2.5">
                   {emailMode === "signup" && (
                     <div>
-                      <label className="text-[10px] text-slate-400 font-medium block mb-1">
+                      <label className="text-[10px] text-slate-600 dark:text-slate-400 font-medium block mb-1">
                         Full Name / Chef Persona:
                       </label>
                       <input
@@ -764,13 +796,13 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                         value={emailForm.name}
                         onChange={(e) => setEmailForm({ ...emailForm, name: e.target.value })}
                         placeholder="Master Chef Alex"
-                        className="w-full px-3 py-2 text-xs bg-slate-950 border border-slate-800 rounded-xl text-white focus:outline-none focus:border-sky-500"
+                        className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-sky-500"
                       />
                     </div>
                   )}
 
                   <div>
-                    <label className="text-[10px] text-slate-400 font-medium block mb-1">
+                    <label className="text-[10px] text-slate-600 dark:text-slate-400 font-medium block mb-1">
                       Email Address:
                     </label>
                     <div className="relative">
@@ -781,14 +813,14 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                         value={emailForm.email}
                         onChange={(e) => setEmailForm({ ...emailForm, email: e.target.value })}
                         placeholder="chef@kitchen.com"
-                        className="w-full pl-9 pr-3 py-2 text-xs bg-slate-950 border border-slate-800 rounded-xl text-white focus:outline-none focus:border-sky-500"
+                        className="w-full pl-9 pr-3 py-2 text-xs bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-sky-500"
                         required
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="text-[10px] text-slate-400 font-medium block mb-1">
+                    <label className="text-[10px] text-slate-600 dark:text-slate-400 font-medium block mb-1">
                       Password:
                     </label>
                     <div className="relative">
@@ -799,13 +831,13 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                         value={emailForm.password}
                         onChange={(e) => setEmailForm({ ...emailForm, password: e.target.value })}
                         placeholder="••••••••"
-                        className="w-full pl-9 pr-9 py-2 text-xs bg-slate-950 border border-slate-800 rounded-xl text-white focus:outline-none focus:border-sky-500"
+                        className="w-full pl-9 pr-9 py-2 text-xs bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-sky-500"
                         required
                       />
                       <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-3 top-2.5 text-slate-400 hover:text-white cursor-pointer"
+                        className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer"
                       >
                         {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                       </button>
@@ -854,7 +886,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 {phoneStep === "phone" ? (
                   <form onSubmit={handleSendPhoneOTP} className="space-y-2.5">
                     <div>
-                      <label className="text-[10px] text-slate-400 font-medium block mb-1">
+                      <label className="text-[10px] text-slate-600 dark:text-slate-400 font-medium block mb-1">
                         Chef Name (Optional):
                       </label>
                       <input
@@ -863,19 +895,19 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                         value={phoneName}
                         onChange={(e) => setPhoneName(e.target.value)}
                         placeholder="Your Name"
-                        className="w-full px-3 py-2 text-xs bg-slate-950 border border-slate-800 rounded-xl text-white focus:outline-none focus:border-sky-500"
+                        className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-sky-500"
                       />
                     </div>
 
                     <div>
-                      <label className="text-[10px] text-slate-400 font-medium block mb-1">
+                      <label className="text-[10px] text-slate-600 dark:text-slate-400 font-medium block mb-1">
                         Mobile Phone Number:
                       </label>
                       <div className="flex gap-2">
                         <select
                           value={phoneCountryCode}
                           onChange={(e) => setPhoneCountryCode(e.target.value)}
-                          className="px-2 py-2 text-xs bg-slate-950 border border-slate-800 rounded-xl text-white focus:outline-none focus:border-sky-500 shrink-0"
+                          className="px-2 py-2 text-xs bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl text-slate-900 dark:text-white focus:outline-none focus:border-sky-500 shrink-0"
                         >
                           <option value="+91">🇮🇳 +91 (India)</option>
                           <option value="+1">🇺🇸 +1 (US/CA)</option>
@@ -892,7 +924,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                             value={phoneNumber}
                             onChange={(e) => setPhoneNumber(e.target.value)}
                             placeholder="9876543210"
-                            className="w-full pl-9 pr-3 py-2 text-xs bg-slate-950 border border-slate-800 rounded-xl text-white focus:outline-none focus:border-sky-500"
+                            className="w-full pl-9 pr-3 py-2 text-xs bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-sky-500"
                             required
                           />
                         </div>
@@ -912,13 +944,13 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   <form onSubmit={handleVerifyPhoneOTP} className="space-y-2.5">
                     <div>
                       <div className="flex items-center justify-between mb-1">
-                        <label className="text-[10px] text-slate-400 font-medium">
+                        <label className="text-[10px] text-slate-600 dark:text-slate-400 font-medium">
                           Enter 6-Digit OTP Code:
                         </label>
                         <button
                           type="button"
                           onClick={() => setPhoneStep("phone")}
-                          className="text-[10px] text-sky-400 hover:underline cursor-pointer"
+                          className="text-[10px] text-sky-600 dark:text-sky-400 hover:underline cursor-pointer"
                         >
                           Change Number
                         </button>
@@ -932,7 +964,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                           value={otpCode}
                           onChange={(e) => setOtpCode(e.target.value)}
                           placeholder="123456"
-                          className="w-full pl-9 pr-3 py-2 text-center text-sm font-mono tracking-widest bg-slate-950 border border-slate-800 rounded-xl text-white focus:outline-none focus:border-emerald-500"
+                          className="w-full pl-9 pr-3 py-2 text-center text-sm font-mono tracking-widest bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
                           required
                         />
                       </div>
@@ -942,9 +974,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                       <button
                         type="button"
                         onClick={() => setOtpCode(otpGeneratedDemo)}
-                        className="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-[10px] font-semibold text-sky-300 rounded-lg flex items-center gap-1 cursor-pointer"
+                        className="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-[10px] font-semibold text-sky-600 dark:text-sky-300 rounded-lg flex items-center gap-1 cursor-pointer"
                       >
-                        <Sparkles className="w-3 h-3 text-sky-400" />
+                        <Sparkles className="w-3 h-3 text-sky-500" />
                         <span>Autofill Demo Code ({otpGeneratedDemo})</span>
                       </button>
                     </div>
@@ -972,11 +1004,11 @@ export const LoginPage: React.FC<LoginPageProps> = ({
             {/* TAB 4: 1-CLICK DEMO CHEF PROFILES */}
             {authMethod === "chefs" && (
               <div className="space-y-2.5 pt-1 animate-in fade-in-50">
-                <div className="p-3 bg-amber-950/40 border border-amber-500/30 rounded-2xl text-xs text-amber-200/90 leading-relaxed flex items-center justify-between gap-2">
+                <div className="p-3 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-500/30 rounded-2xl text-xs text-amber-900 dark:text-amber-200/90 leading-relaxed flex items-center justify-between gap-2">
                   <span>
                     Select a master chef profile for instant 1-click login with pre-configured culinary styles:
                   </span>
-                  <Sparkles className="w-4 h-4 text-amber-400 shrink-0" />
+                  <Sparkles className="w-4 h-4 text-amber-500 shrink-0" />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -987,29 +1019,29 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                       type="button"
                       onClick={() => handleSelectChefProfile(chef)}
                       disabled={isSigningIn}
-                      className="p-3 rounded-2xl bg-slate-950/80 border border-slate-800 hover:border-amber-500/50 hover:bg-slate-900 text-left transition-all cursor-pointer group shadow-sm flex flex-col justify-between gap-2"
+                      className="p-3 rounded-2xl bg-white dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 hover:border-amber-400 dark:hover:border-amber-500/50 hover:bg-amber-50/50 dark:hover:bg-slate-900 text-left transition-all cursor-pointer group shadow-sm flex flex-col justify-between gap-2"
                     >
                       <div className="flex items-start gap-2.5">
-                        <div className="text-2xl p-2 rounded-xl bg-slate-900 border border-slate-800 group-hover:border-amber-500/40 shrink-0">
+                        <div className="text-2xl p-2 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 group-hover:border-amber-400 shrink-0">
                           {chef.avatar}
                         </div>
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center justify-between gap-1">
-                            <h4 className="text-xs font-bold text-white group-hover:text-amber-300 truncate">
+                            <h4 className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-300 truncate">
                               {chef.name}
                             </h4>
                           </div>
-                          <span className="text-[10px] font-semibold text-amber-400 bg-amber-950/60 px-1.5 py-0.5 rounded border border-amber-800/60 inline-block mt-0.5">
+                          <span className="text-[10px] font-semibold text-amber-700 dark:text-amber-400 bg-amber-100 dark:bg-amber-950/60 px-1.5 py-0.5 rounded border border-amber-300 dark:border-amber-800/60 inline-block mt-0.5">
                             {chef.badge}
                           </span>
                         </div>
                       </div>
-                      <p className="text-[10px] text-slate-400 line-clamp-2 leading-relaxed">
+                      <p className="text-[10px] text-slate-600 dark:text-slate-400 line-clamp-2 leading-relaxed">
                         {chef.bio}
                       </p>
-                      <div className="pt-1.5 border-t border-slate-900 flex items-center justify-between text-[10px] text-slate-400 group-hover:text-amber-300 font-semibold">
+                      <div className="pt-1.5 border-t border-slate-100 dark:border-slate-900 flex items-center justify-between text-[10px] text-slate-500 dark:text-slate-400 group-hover:text-amber-600 dark:group-hover:text-amber-300 font-semibold">
                         <span>{chef.cuisine}</span>
-                        <span className="flex items-center gap-1 text-amber-400">
+                        <span className="flex items-center gap-1 text-amber-600 dark:text-amber-400">
                           <span>1-Click Log In</span>
                           <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
                         </span>
@@ -1088,47 +1120,50 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
           {/* Quick Metrics Bar */}
           <div className="grid grid-cols-3 gap-3 max-w-lg pt-1">
-            <div className="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-3 text-center">
-              <span className="block text-base sm:text-lg font-mono font-extrabold text-white">1,200+</span>
-              <span className="text-[10px] text-slate-400 uppercase font-semibold">Recipes Made</span>
+            <div className="bg-white/70 dark:bg-slate-900/60 border border-slate-200/80 dark:border-white/10 rounded-2xl p-3 text-center backdrop-blur-xl shadow-sm">
+              <span className="block text-base sm:text-lg font-mono font-extrabold text-slate-900 dark:text-white">1,200+</span>
+              <span className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-semibold">Recipes Made</span>
             </div>
-            <div className="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-3 text-center">
-              <span className="block text-base sm:text-lg font-mono font-extrabold text-emerald-400">3,450 kg</span>
-              <span className="text-[10px] text-slate-400 uppercase font-semibold">Food Rescued</span>
+            <div className="bg-white/70 dark:bg-slate-900/60 border border-slate-200/80 dark:border-white/10 rounded-2xl p-3 text-center backdrop-blur-xl shadow-sm">
+              <span className="block text-base sm:text-lg font-mono font-extrabold text-emerald-700 dark:text-emerald-400">3,450 kg</span>
+              <span className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-semibold">Food Rescued</span>
             </div>
-            <div className="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-3 text-center">
-              <span className="block text-base sm:text-lg font-mono font-extrabold text-sky-400">14</span>
-              <span className="text-[10px] text-slate-400 uppercase font-semibold">Languages</span>
+            <div className="bg-white/70 dark:bg-slate-900/60 border border-slate-200/80 dark:border-white/10 rounded-2xl p-3 text-center backdrop-blur-xl shadow-sm">
+              <span className="block text-base sm:text-lg font-mono font-extrabold text-sky-700 dark:text-sky-400">14</span>
+              <span className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-semibold">Languages</span>
             </div>
           </div>
         </div>
 
         {/* Right Column: Live Interactive Fridge Simulator Sandbox */}
         <div className="lg:col-span-5 space-y-4">
-          <div className="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 shadow-2xl backdrop-blur-xl relative overflow-hidden">
+          <div className="bg-white/85 dark:bg-slate-900/75 border border-slate-200/80 dark:border-white/10 rounded-3xl p-6 shadow-2xl backdrop-blur-2xl relative overflow-hidden ring-1 ring-black/5 dark:ring-white/5">
+            {/* Ambient inner soft highlight */}
+            <div className="absolute top-0 right-0 w-48 h-48 bg-emerald-500/10 dark:bg-emerald-500/15 rounded-full blur-3xl pointer-events-none" />
+            
             {/* Header */}
-            <div className="flex items-center justify-between pb-4 border-b border-slate-800">
+            <div className="flex items-center justify-between pb-4 border-b border-slate-200/80 dark:border-white/10 relative z-10">
               <div className="flex items-center gap-2">
-                <div className="p-2 rounded-xl bg-sky-500/10 border border-sky-500/30 text-sky-400">
+                <div className="p-2 rounded-xl bg-sky-50 dark:bg-sky-500/10 border border-sky-200 dark:border-sky-500/30 text-sky-800 dark:text-sky-400">
                   <Sparkles className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-white text-xs sm:text-sm">
+                  <h3 className="font-bold text-slate-900 dark:text-white text-xs sm:text-sm">
                     Interactive Kitchen Preview
                   </h3>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
                     Tap ingredients to see real-time AI recipe generation:
                   </p>
                 </div>
               </div>
-              <span className="text-[10px] font-mono text-emerald-400 font-bold bg-emerald-950/80 px-2 py-1 rounded-full border border-emerald-800">
+              <span className="text-[10px] font-mono text-emerald-800 dark:text-emerald-400 font-bold bg-emerald-50 dark:bg-emerald-950/80 px-2.5 py-1 rounded-full border border-emerald-200 dark:border-emerald-800 shadow-xs">
                 LIVE DEMO
               </span>
             </div>
 
             {/* Interactive Ingredient Chips */}
-            <div className="py-4 space-y-2">
-              <label className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">
+            <div className="py-4 space-y-2 relative z-10">
+              <label className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 tracking-wider">
                 Select Your Refrigerator Items ({selectedIngredients.length} active)
               </label>
               <div className="flex flex-wrap gap-2">
@@ -1141,8 +1176,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                       onClick={() => toggleIngredient(item.name)}
                       className={`px-3 py-1.5 rounded-xl text-xs font-semibold border flex items-center gap-1.5 transition-all cursor-pointer ${
                         isSelected
-                          ? `${item.color} shadow-sm shadow-sky-500/10 scale-105`
-                          : "border-slate-800 bg-slate-950/60 text-slate-400 hover:border-slate-700 hover:text-slate-200"
+                          ? `${item.color} shadow-sm scale-105 ring-1 ring-white/20`
+                          : "border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-950/60 text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700 hover:text-slate-900 dark:hover:text-slate-200"
                       }`}
                     >
                       <span>{item.icon}</span>
@@ -1155,33 +1190,33 @@ export const LoginPage: React.FC<LoginPageProps> = ({
             </div>
 
             {/* Generated Recipe Preview Card */}
-            <div className="bg-slate-950/90 border border-slate-800 rounded-2xl p-4 space-y-3 shadow-inner">
+            <div className="bg-slate-50/90 dark:bg-slate-950/80 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 space-y-3 shadow-inner relative z-10">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-bold text-sky-400 bg-sky-950/80 px-2 py-0.5 rounded-full border border-sky-800">
+                    <span className="text-[10px] font-bold text-sky-800 dark:text-sky-400 bg-sky-50 dark:bg-sky-950/80 px-2 py-0.5 rounded-full border border-sky-200 dark:border-sky-800">
                       {Math.min(100, Math.round((selectedIngredients.length / 4) * 100))}% Match
                     </span>
-                    <span className="text-[10px] font-bold text-emerald-400 bg-emerald-950/80 px-2 py-0.5 rounded-full border border-emerald-800 flex items-center gap-1">
+                    <span className="text-[10px] font-bold text-emerald-800 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/80 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800 flex items-center gap-1">
                       <Leaf className="w-2.5 h-2.5" /> Saves {previewRecipe.estimatedWasteSavedKg} kg
                     </span>
                   </div>
-                  <h4 className="font-bold text-white text-sm mt-1.5">
+                  <h4 className="font-bold text-slate-900 dark:text-white text-sm mt-1.5">
                     {previewRecipe.title}
                   </h4>
                 </div>
-                <span className="text-xs font-mono text-slate-300 font-bold bg-slate-900 px-2 py-1 rounded-lg border border-slate-800 shrink-0">
+                <span className="text-xs font-mono text-slate-700 dark:text-slate-300 font-bold bg-white dark:bg-slate-900 px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-800 shrink-0">
                   {previewRecipe.totalTimeMinutes} min
                 </span>
               </div>
 
-              <p className="text-xs text-slate-400 leading-relaxed">
+              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                 {previewRecipe.description}
               </p>
 
-              <div className="pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="text-slate-400 flex items-center gap-1 text-[11px]">
-                  <Flame className="w-3.5 h-3.5 text-amber-400" /> {previewRecipe.nutritionPerServing.calories} kcal/serving
+              <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="text-slate-600 dark:text-slate-400 flex items-center gap-1 text-[11px]">
+                  <Flame className="w-3.5 h-3.5 text-amber-500" /> {previewRecipe.nutritionPerServing.calories} kcal/serving
                 </span>
                 
                 <div className="flex items-center gap-1.5">
@@ -1189,10 +1224,10 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                     id="btn-login-view-recipe-steps"
                     type="button"
                     onClick={() => setActiveModalRecipe(previewRecipe)}
-                    className="px-2.5 py-1 rounded-lg bg-sky-950/80 hover:bg-sky-900 border border-sky-800/80 text-sky-300 font-semibold text-xs flex items-center gap-1 transition-all cursor-pointer shadow-sm"
+                    className="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 dark:bg-sky-950/80 dark:hover:bg-sky-900 border border-sky-200 dark:border-sky-800/80 text-sky-800 dark:text-sky-300 font-semibold text-xs flex items-center gap-1 transition-all cursor-pointer shadow-xs"
                     title="View full step-by-step cooking guide and instructions"
                   >
-                    <BookOpen className="w-3.5 h-3.5 text-sky-400" />
+                    <BookOpen className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
                     <span>View Steps</span>
                   </button>
 
@@ -1200,17 +1235,17 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                     id="btn-login-export-pdf"
                     type="button"
                     onClick={() => generateRecipePDF(previewRecipe)}
-                    className="px-2.5 py-1 rounded-lg bg-emerald-950/80 hover:bg-emerald-900 border border-emerald-800/80 text-emerald-300 font-semibold text-xs flex items-center gap-1 transition-all cursor-pointer shadow-sm"
+                    className="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/80 dark:hover:bg-emerald-900 border border-emerald-200 dark:border-emerald-800/80 text-emerald-800 dark:text-emerald-300 font-semibold text-xs flex items-center gap-1 transition-all cursor-pointer shadow-xs"
                     title="Export recipe step-by-step PDF document"
                   >
-                    <FileDown className="w-3.5 h-3.5 text-emerald-400" />
+                    <FileDown className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                     <span>PDF</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={handleGuestChefEntry}
-                    className="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs flex items-center gap-1 transition-all cursor-pointer shadow-sm shadow-sky-900/40 ml-1"
+                    className="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs flex items-center gap-1 transition-all cursor-pointer shadow-xs shadow-sky-900/40 ml-1"
                   >
                     <span>Cook in App</span>
                     <ArrowRight className="w-3 h-3" />
@@ -1220,21 +1255,21 @@ export const LoginPage: React.FC<LoginPageProps> = ({
             </div>
 
             {/* Feature bullets */}
-            <div className="mt-4 pt-4 border-t border-slate-800/80 grid grid-cols-2 gap-2 text-[11px] text-slate-300">
+            <div className="mt-4 pt-4 border-t border-slate-200 dark:border-slate-800/80 grid grid-cols-2 gap-2 text-[11px] text-slate-600 dark:text-slate-300 relative z-10">
               <div className="flex items-center gap-1.5">
-                <Camera className="w-3.5 h-3.5 text-sky-400" />
+                <Camera className="w-3.5 h-3.5 text-sky-500" />
                 <span>Camera Optical Scan</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <Layers className="w-3.5 h-3.5 text-emerald-400" />
+                <Layers className="w-3.5 h-3.5 text-emerald-500" />
                 <span>Freshness Alerting</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <CalendarDays className="w-3.5 h-3.5 text-purple-400" />
+                <CalendarDays className="w-3.5 h-3.5 text-purple-500" />
                 <span>7-Day Meal Calendar</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <TrendingUp className="w-3.5 h-3.5 text-amber-400" />
+                <TrendingUp className="w-3.5 h-3.5 text-amber-500" />
                 <span>Food Waste Analytics</span>
               </div>
             </div>

@@ -16,6 +16,24 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     if (typeof window !== "undefined") {
       const saved = localStorage.getItem("smartfridge_theme") as ThemeMode | null;
       if (saved && (saved === "light" || saved === "dark" || saved === "system")) {
+        const resolved =
+          saved === "system"
+            ? window.matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light"
+            : saved;
+        const root = document.documentElement;
+        if (resolved === "light") {
+          root.classList.remove("dark");
+          root.classList.add("light");
+          root.setAttribute("data-theme", "light");
+          root.style.colorScheme = "light";
+        } else {
+          root.classList.remove("light");
+          root.classList.add("dark");
+          root.setAttribute("data-theme", "dark");
+          root.style.colorScheme = "dark";
+        }
         return saved;
       }
     }
