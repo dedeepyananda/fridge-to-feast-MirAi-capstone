@@ -1,7 +1,7 @@
 # Fridge-to-Feast AI 🍳
 ### Smart Recipe Generator & Food Waste Reducer
 *MirAI School of Technology – Final AI Capstone Project*
-APP link: https://fridge-to-feast-ai.ai.studio
+APP link: https://ai.studio/apps/368a0b5a-40d7-4cee-ac19-2ddafc6cc047
 
 
 [![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://streamlit.io)
