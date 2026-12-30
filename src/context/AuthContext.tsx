@@ -60,6 +60,7 @@ interface AuthContextType {
     mealPlan?: WeeklyMealPlan;
   }) => Promise<void>;
   cloudSyncStatus: "synced" | "syncing" | "offline" | "idle" | "error";
+  setCloudSyncStatus: (status: "synced" | "syncing" | "offline" | "idle" | "error") => void;
   authError: AuthErrorInfo | null;
   clearAuthError: () => void;
   isDomainModalOpen: boolean;
@@ -81,6 +82,7 @@ const AuthContext = createContext<AuthContextType>({
   signOut: async () => {},
   saveUserDataToCloud: async () => {},
   cloudSyncStatus: "idle",
+  setCloudSyncStatus: () => {},
   authError: null,
   clearAuthError: () => {},
   isDomainModalOpen: false,
@@ -102,12 +104,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   const currentHostname = typeof window !== "undefined" ? window.location.hostname : "";
 
   useEffect(() => {
-    // Load local active user if previously signed in
+    // Load local active user if previously signed in (cloud status stays offline until Firebase Auth verifies)
     try {
       const storedActive = localStorage.getItem("fridge_to_feast_active_user");
       if (storedActive) {
         setUser(JSON.parse(storedActive));
-        setCloudSyncStatus("synced");
+        setCloudSyncStatus("offline");
       }
     } catch (e) {
       // ignore
@@ -128,12 +130,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
             })
           );
         } catch {}
-        setCloudSyncStatus("synced");
+        setCloudSyncStatus("syncing");
       } else {
         const storedActive = localStorage.getItem("fridge_to_feast_active_user");
         if (storedActive) {
-          setUser(JSON.parse(storedActive));
-          setCloudSyncStatus("synced");
+          try {
+            setUser(JSON.parse(storedActive));
+          } catch {
+            setUser(null);
+          }
+          setCloudSyncStatus("offline");
         } else {
           setUser(null);
           setCloudSyncStatus("offline");
@@ -223,7 +229,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
 
       localStorage.setItem("fridge_to_feast_active_user", JSON.stringify(googleUser));
       setUser(googleUser);
-      setCloudSyncStatus("synced");
+      setCloudSyncStatus("offline");
       return googleUser;
     } catch (err) {
       console.warn("Fast Google sign in notice:", err);
@@ -268,7 +274,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       };
       localStorage.setItem("fridge_to_feast_active_user", JSON.stringify(demoChef));
       setUser(demoChef);
-      setCloudSyncStatus("synced");
+      setCloudSyncStatus("offline");
     } catch (err) {
       console.warn("Guest mode setup notice:", err);
       setCloudSyncStatus("offline");
@@ -300,7 +306,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       if (loggedUser) {
         localStorage.setItem("fridge_to_feast_active_user", JSON.stringify(loggedUser));
         setUser(loggedUser);
-        setCloudSyncStatus("synced");
+        setCloudSyncStatus(auth.currentUser?.uid === loggedUser.uid ? "syncing" : "offline");
       }
       return loggedUser;
     } catch (err: any) {
@@ -335,7 +341,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       if (newUser) {
         localStorage.setItem("fridge_to_feast_active_user", JSON.stringify(newUser));
         setUser(newUser);
-        setCloudSyncStatus("synced");
+        setCloudSyncStatus(auth.currentUser?.uid === newUser.uid ? "syncing" : "offline");
       }
       return newUser;
     } catch (err: any) {
@@ -363,7 +369,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
 
       localStorage.setItem("fridge_to_feast_active_user", JSON.stringify(phoneUser));
       setUser(phoneUser);
-      setCloudSyncStatus("synced");
+      setCloudSyncStatus("offline");
       return phoneUser;
     } catch (err) {
       console.warn("Phone OTP sign-in notice:", err);
@@ -398,7 +404,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       };
       localStorage.setItem("fridge_to_feast_active_user", JSON.stringify(devUser));
       setUser(devUser);
-      setCloudSyncStatus("synced");
+      setCloudSyncStatus("offline");
       return devUser;
     } catch (err) {
       setCloudSyncStatus("offline");
@@ -432,7 +438,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       };
       localStorage.setItem("fridge_to_feast_active_user", JSON.stringify(appleUser));
       setUser(appleUser);
-      setCloudSyncStatus("synced");
+      setCloudSyncStatus("offline");
       return appleUser;
     } catch (err) {
       setCloudSyncStatus("offline");
@@ -464,6 +470,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     mealPlan?: WeeklyMealPlan;
   }) => {
     if (!user) return;
+    // Skip Firestore writes for local/fallback sessions that lack a matching Firebase Auth token
+    if (!auth.currentUser || auth.currentUser.uid !== user.uid) {
+      setCloudSyncStatus("offline");
+      return;
+    }
     const userDocPath = `users/${user.uid}`;
     try {
       setCloudSyncStatus("syncing");
@@ -502,6 +513,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
         signOut: handleSignOut,
         saveUserDataToCloud,
         cloudSyncStatus,
+        setCloudSyncStatus,
         authError,
         clearAuthError: () => setAuthError(null),
         isDomainModalOpen,

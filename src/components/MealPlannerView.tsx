@@ -430,7 +430,9 @@ export const MealPlannerView: React.FC<MealPlannerViewProps> = ({
               {user
                 ? cloudSyncStatus === "synced"
                   ? "Firestore Synced"
-                  : "Syncing..."
+                  : cloudSyncStatus === "syncing"
+                  ? "Syncing..."
+                  : "Saved Locally"
                 : "Local & Firestore Ready"}
             </span>
           </div>

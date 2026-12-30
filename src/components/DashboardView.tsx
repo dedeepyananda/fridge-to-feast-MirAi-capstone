@@ -5,33 +5,27 @@ import {
   Utensils,
   Leaf,
   ArrowRight,
-  Sparkles,
   CheckCircle2,
-  Flame,
-  Clock,
-  DollarSign,
-  Plus,
-  Egg,
-  Milk,
-  Salad,
-  Award,
   Heart,
   CalendarDays,
   Bot,
   Mic,
   Film,
-  Radio,
-  Zap,
-  Globe,
   Languages,
   Eye,
   Download,
+  ChefHat,
+  Salad,
 } from "lucide-react";
 import { KPICards } from "./KPICards";
 import { RecipeDetailModal } from "./RecipeDetailModal";
 import { generateRecipePDF } from "../utils/pdfExport";
 import { Ingredient, Recipe, NavigationPage } from "../types";
-import { useLanguage, SUPPORTED_LANGUAGES, IndianLanguageCode } from "../context/LanguageContext";
+import { useLanguage, SUPPORTED_LANGUAGES } from "../context/LanguageContext";
+
+import heroCulinaryImg from "../assets/images/hero_culinary_fresh_1798030454972.jpg";
+
+const HERO_IMAGE = heroCulinaryImg;
 
 interface DashboardViewProps {
   ingredients: Ingredient[];
@@ -50,18 +44,19 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   onNavigate,
   onLoadSampleData,
 }) => {
-  const { language, setLanguage, currentLangMeta, t, setIsLanguageModalOpen } = useLanguage();
+  const { language, setLanguage, t, setIsLanguageModalOpen } = useLanguage();
   const [dashboardRecipeTab, setDashboardRecipeTab] = useState<"recent" | "favorites">("recent");
   const [activeModalRecipe, setActiveModalRecipe] = useState<Recipe | null>(null);
+  const [heroImgError, setHeroImgError] = useState(false);
+
   const numIngredients = ingredients.length;
   const numRecipes = recipes.length;
   const numFavorites = favoriteRecipes.length;
 
-  const isFavorite = (recipe: Recipe) => {
-    return favoriteRecipes.some(
+  const isFavorite = (recipe: Recipe) =>
+    favoriteRecipes.some(
       (fav) => fav.id === recipe.id || fav.title.toLowerCase() === recipe.title.toLowerCase()
     );
-  };
 
   // Waste Score calculation
   let wasteScore = 0;
@@ -73,53 +68,24 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     wasteScore = Math.min(100, Math.round((matchCount / numIngredients) * 100)) || 85;
   }
 
-  // Pre-configured Starter Baskets for immediate fridge population
   const starterBaskets = [
     {
       id: "mediterranean",
-      title: "Mediterranean Crisper",
-      icon: "🥗",
-      desc: "Tomatoes, Spinach, Feta, Eggs, Olive Oil & Onions",
-      items: [
-        { name: "Tomato", category: "Vegetables", confidence: 98, quantity: "3 pcs" },
-        { name: "Spinach", category: "Vegetables", confidence: 94, quantity: "1 bunch" },
-        { name: "Eggs", category: "Protein", confidence: 96, quantity: "4 pcs" },
-        { name: "Feta Cheese", category: "Dairy", confidence: 91, quantity: "150 g" },
-        { name: "Red Onion", category: "Vegetables", confidence: 95, quantity: "1 pc" },
-        { name: "Garlic", category: "Pantry", confidence: 92, quantity: "4 cloves" },
-      ],
+      title: "Mediterranean crisper",
+      desc: "Tomatoes, spinach, feta, eggs, onion & garlic",
     },
     {
       id: "brunch",
-      title: "Hearty Brunch Shelf",
-      icon: "🍳",
-      desc: "Eggs, Milk, Cheddar, Mushrooms & Bell Pepper",
-      items: [
-        { name: "Eggs", category: "Protein", confidence: 99, quantity: "6 pcs" },
-        { name: "Cheddar Cheese", category: "Dairy", confidence: 95, quantity: "120 g" },
-        { name: "Milk", category: "Dairy", confidence: 93, quantity: "400 ml" },
-        { name: "Bell Pepper", category: "Vegetables", confidence: 92, quantity: "2 pcs" },
-        { name: "Mushrooms", category: "Vegetables", confidence: 89, quantity: "200 g" },
-        { name: "Butter", category: "Dairy", confidence: 94, quantity: "50 g" },
-      ],
+      title: "Weekend brunch shelf",
+      desc: "Eggs, milk, cheddar, mushrooms & bell pepper",
     },
     {
       id: "stirfry",
-      title: "Asian Stir-Fry Pack",
-      icon: "🥢",
-      desc: "Tofu, Broccoli, Bell Pepper, Soy Sauce & Garlic",
-      items: [
-        { name: "Tofu", category: "Protein", confidence: 97, quantity: "1 block" },
-        { name: "Broccoli", category: "Vegetables", confidence: 95, quantity: "1 head" },
-        { name: "Bell Pepper", category: "Vegetables", confidence: 93, quantity: "1 pc" },
-        { name: "Soy Sauce", category: "Condiments", confidence: 96, quantity: "1 bottle" },
-        { name: "Garlic", category: "Vegetables", confidence: 94, quantity: "3 cloves" },
-        { name: "Scallions", category: "Vegetables", confidence: 91, quantity: "1 bunch" },
-      ],
+      title: "Asian stir-fry pack",
+      desc: "Tofu, broccoli, bell pepper, soy sauce & scallions",
     },
   ];
 
-  // Group current ingredients by category
   const produceItems = ingredients.filter(
     (i) => i.category.toLowerCase().includes("veg") || i.category.toLowerCase().includes("fruit")
   );
@@ -131,729 +97,597 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       i.category.toLowerCase().includes("egg")
   );
   const pantryItems = ingredients.filter(
-    (i) =>
-      !produceItems.includes(i) &&
-      !proteinDairyItems.includes(i)
+    (i) => !produceItems.includes(i) && !proteinDairyItems.includes(i)
   );
 
+  const renderInventoryGroup = (title: string, items: Ingredient[]) => {
+    if (items.length === 0) return null;
+    return (
+      <div className="space-y-1">
+        <div className="flex items-center justify-between px-1 pb-1.5 text-xs font-medium text-slate-500 dark:text-slate-400 border-b border-slate-100 dark:border-white/[0.06]">
+          <span>{title}</span>
+          <span className="tabular-nums">{items.length}</span>
+        </div>
+        <div className="divide-y divide-slate-100 dark:divide-white/[0.05]">
+          {items.map((item, idx) => (
+            <div
+              key={`${item.name}-${idx}`}
+              className="flex items-center justify-between gap-4 py-2.5 px-1 text-sm hover:bg-slate-50 dark:hover:bg-white/[0.02] transition-colors rounded"
+            >
+              <div className="min-w-0 flex items-baseline gap-2">
+                <span className="font-medium text-slate-900 dark:text-slate-100 truncate">
+                  {item.name}
+                </span>
+                <span className="text-xs text-slate-400 dark:text-slate-500 truncate hidden sm:inline">
+                  {item.category}
+                </span>
+              </div>
+              <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 tabular-nums shrink-0">
+                <span className="font-mono text-slate-700 dark:text-slate-300">
+                  {item.quantity}
+                </span>
+                <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">
+                  ·
+                </span>
+                <span className="text-emerald-600 dark:text-emerald-400 font-medium">
+                  {item.confidence}%
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  };
+
+  const activeRecipeList = dashboardRecipeTab === "recent" ? recipes : favoriteRecipes;
+
   return (
-    <div className="space-y-6 animate-fadeIn pb-8">
-      {/* Culinary Hero Workspace */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 via-slate-900/95 to-emerald-950/40 border border-slate-800 p-6 md:p-8 shadow-sm">
-        <div className="relative z-10 max-w-3xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-bold uppercase tracking-wider mb-3">
-            <Sparkles className="w-3.5 h-3.5 text-emerald-400" /> AI Culinary Intelligence
-          </div>
-          <h1 className="text-2xl md:text-3xl font-extrabold text-white tracking-tight">
-            Turn what you have into culinary magic.
-          </h1>
-          <p className="text-slate-300 text-sm md:text-base mt-2 leading-relaxed">
-            Snap a photo of your fridge or pantry. Our multimodal AI identifies ingredients in
-            real-time and creates zero-waste, chef-crafted recipes customized to your taste.
-          </p>
-
-          {/* Quick Action Buttons */}
-          <div className="flex flex-wrap items-center gap-3 mt-6">
-            <button
-              id="btn-dash-scan"
-              onClick={() => onNavigate("upload")}
-              className="inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-4 py-2.5 rounded-xl shadow-md shadow-emerald-500/20 transition-all text-sm cursor-pointer"
-            >
-              <Camera className="w-4 h-4" />
-              <span>{t.scanFridgeNow}</span>
-            </button>
-
-            {numIngredients === 0 ? (
-              <button
-                id="btn-dash-sample"
-                onClick={onLoadSampleData}
-                className="inline-flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold px-4 py-2.5 rounded-xl border border-slate-700 transition-all text-sm cursor-pointer"
-              >
-                <Sparkles className="w-4 h-4 text-amber-400" />
-                <span>Load Sample Fridge Data</span>
-              </button>
-            ) : (
-              <button
-                id="btn-dash-recipes"
-                onClick={() => onNavigate("recipes")}
-                className="inline-flex items-center gap-2 bg-sky-600 hover:bg-sky-500 text-white font-semibold px-4 py-2.5 rounded-xl shadow-md shadow-sky-600/20 transition-all text-sm cursor-pointer"
-              >
-                <Utensils className="w-4 h-4" />
-                <span>{t.generateRecipes} ({numIngredients})</span>
-              </button>
-            )}
-
-            <button
-              id="btn-dash-inventory"
-              onClick={() => onNavigate("ingredients")}
-              className="inline-flex items-center gap-2 bg-slate-900/90 hover:bg-slate-800 text-slate-300 hover:text-white font-semibold px-3.5 py-2.5 rounded-xl border border-slate-800 transition-all text-sm cursor-pointer"
-            >
-              <Carrot className="w-4 h-4 text-emerald-400" />
-              <span>{t.fridgeStock} ({numIngredients})</span>
-            </button>
-
-            <button
-              id="btn-dash-planner"
-              onClick={() => onNavigate("planner")}
-              className="inline-flex items-center gap-2 bg-slate-900/90 hover:bg-slate-800 text-sky-400 hover:text-sky-300 font-semibold px-3.5 py-2.5 rounded-xl border border-sky-900/50 hover:border-sky-500/50 transition-all text-sm cursor-pointer"
-            >
-              <CalendarDays className="w-4 h-4" />
-              <span>{t.mealPlanner}</span>
-            </button>
-          </div>
-
-          {/* Quick Indian Languages Bar */}
-          <div className="mt-5 pt-4 border-t border-slate-800/80 flex flex-wrap items-center gap-1.5">
-            <div className="flex items-center gap-1 text-slate-400 text-xs font-semibold mr-1">
-              <Languages className="w-3.5 h-3.5 text-emerald-400" />
-              <span>Languages:</span>
+    <div className="space-y-6 pb-8">
+      {/* Editorial 2-Column Hero */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 items-stretch gap-0 overflow-hidden rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-white/[0.08]">
+        <div className="lg:col-span-7 p-6 md:p-8 flex flex-col justify-between gap-6">
+          <div className="space-y-3">
+            <div className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+              AI kitchen workspace
             </div>
-            {SUPPORTED_LANGUAGES.slice(0, 8).map((l) => (
+            <h1 className="text-2xl sm:text-3xl lg:text-[2.25rem] font-bold text-slate-900 dark:text-white tracking-tight leading-[1.15]">
+              Turn what you have into effortless meals.
+            </h1>
+            <p className="text-sm sm:text-[15px] text-slate-600 dark:text-slate-300 leading-relaxed max-w-xl">
+              Snap a photo of your fridge or pantry. Identify ingredients in seconds and generate zero-waste recipes tailored to your taste and language.
+            </p>
+          </div>
+
+          <div className="space-y-5">
+            {/* Actions: 1 primary CTA + calm secondary actions */}
+            <div className="flex flex-wrap items-center gap-2.5">
               <button
-                key={l.code}
+                id="btn-dash-scan"
                 type="button"
-                onClick={() => setLanguage(l.code)}
-                className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer flex items-center gap-1 ${
-                  language === l.code
-                    ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold"
-                    : "bg-slate-950/60 text-slate-400 hover:text-slate-200 border border-slate-800 hover:border-slate-700"
-                }`}
+                onClick={() => onNavigate("upload")}
+                className="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-400 text-white dark:text-slate-950 font-semibold px-4 py-2.5 rounded-lg transition-colors text-sm cursor-pointer whitespace-nowrap shrink-0"
               >
-                <span>{l.flag}</span>
-                <span>{l.nativeName}</span>
+                <Camera className="w-4 h-4" />
+                <span>{t.scanFridgeNow}</span>
               </button>
-            ))}
-            <button
-              type="button"
-              onClick={() => setIsLanguageModalOpen(true)}
-              className="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-all cursor-pointer border border-slate-700"
-            >
-              + All 14 Languages
-            </button>
-          </div>
-        </div>
-      </div>
 
-      {/* KPI Cards Strip */}
-      <KPICards ingredients={ingredients} recipes={recipes} />
-
-      {/* Gemini AI Studio Multi-Modal Capabilities Showcase */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {/* Gemini Chatbot Card */}
-        <div
-          id="dash-card-gemini-chat"
-          onClick={() => onNavigate("chat")}
-          className="bg-slate-900/80 border border-slate-800 hover:border-emerald-500/40 rounded-2xl p-5 flex flex-col justify-between space-y-4 shadow-sm hover:shadow-emerald-500/10 transition-all cursor-pointer group"
-        >
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 group-hover:scale-105 transition-transform">
-                <Bot className="w-5 h-5" />
-              </div>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                Multi-Turn AI
-              </span>
-            </div>
-            <h3 className="text-sm font-bold text-white group-hover:text-emerald-300 transition-colors">
-              Gemini Culinary Chatbot
-            </h3>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Consult with Executive Chef Remi, Zero-Waste Pantry Master, or Nutritionist using Gemini 3.1 Pro & 3.5 Flash.
-            </p>
-          </div>
-          <div className="flex items-center text-xs font-semibold text-emerald-400 group-hover:translate-x-1 transition-transform">
-            <span>Open Chatbot</span>
-            <ArrowRight className="w-3.5 h-3.5 ml-1" />
-          </div>
-        </div>
-
-        {/* Live Voice API Assistant Card */}
-        <div
-          id="dash-card-live-voice"
-          onClick={() => onNavigate("voice")}
-          className="bg-slate-900/80 border border-slate-800 hover:border-sky-500/40 rounded-2xl p-5 flex flex-col justify-between space-y-4 shadow-sm hover:shadow-sky-500/10 transition-all cursor-pointer group"
-        >
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <div className="p-2.5 rounded-xl bg-sky-500/10 text-sky-400 border border-sky-500/20 group-hover:scale-105 transition-transform">
-                <Mic className="w-5 h-5" />
-              </div>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-500/10 text-sky-400 border border-sky-500/20 flex items-center gap-1">
-                <Radio className="w-2.5 h-2.5 animate-pulse text-sky-400" />
-                Live API
-              </span>
-            </div>
-            <h3 className="text-sm font-bold text-white group-hover:text-sky-300 transition-colors">
-              Hands-Free Voice Assistant
-            </h3>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Real-time voice conversation with gemini-3.1-flash-live-preview while your hands are busy chopping and cooking.
-            </p>
-          </div>
-          <div className="flex items-center text-xs font-semibold text-sky-400 group-hover:translate-x-1 transition-transform">
-            <span>Start Voice Call</span>
-            <ArrowRight className="w-3.5 h-3.5 ml-1" />
-          </div>
-        </div>
-
-        {/* Veo 3 Video Studio Card */}
-        <div
-          id="dash-card-veo-video"
-          onClick={() => onNavigate("video")}
-          className="bg-slate-900/80 border border-slate-800 hover:border-indigo-500/40 rounded-2xl p-5 flex flex-col justify-between space-y-4 shadow-sm hover:shadow-indigo-500/10 transition-all cursor-pointer group"
-        >
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <div className="p-2.5 rounded-xl bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 group-hover:scale-105 transition-transform">
-                <Film className="w-5 h-5" />
-              </div>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
-                Veo 3
-              </span>
-            </div>
-            <h3 className="text-sm font-bold text-white group-hover:text-indigo-300 transition-colors">
-              Veo 3 AI Video Studio
-            </h3>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Generate 16:9 cinematic dish commercials or 9:16 social reels directly from your fridge recipes using Veo 3.
-            </p>
-          </div>
-          <div className="flex items-center text-xs font-semibold text-indigo-400 group-hover:translate-x-1 transition-transform">
-            <span>Create Food Video</span>
-            <ArrowRight className="w-3.5 h-3.5 ml-1" />
-          </div>
-        </div>
-      </div>
-
-      {/* Main 2-Column Dashboard Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left 2 Cols: Fridge Shelves & Inventory Showcase */}
-        <div className="lg:col-span-2 space-y-6">
-          {/* Smart Virtual Fridge Shelves */}
-          <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 shadow-sm">
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-2.5">
-                <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                  <Carrot className="w-4 h-4" />
-                </div>
-                <div>
-                  <h2 className="text-base font-bold text-white leading-none">
-                    Smart Fridge Inventory
-                  </h2>
-                  <span className="text-xs text-slate-400 font-medium mt-1 inline-block">
-                    {numIngredients > 0
-                      ? `${numIngredients} verified items ready for recipe creation`
-                      : "No ingredients logged yet"}
-                  </span>
-                </div>
-              </div>
-
-              {numIngredients > 0 ? (
+              {numIngredients === 0 ? (
                 <button
-                  onClick={() => onNavigate("ingredients")}
-                  className="text-xs font-semibold text-emerald-400 hover:underline flex items-center gap-1 cursor-pointer"
+                  id="btn-dash-sample"
+                  type="button"
+                  onClick={onLoadSampleData}
+                  className="inline-flex items-center gap-2 bg-slate-100 hover:bg-slate-200 dark:bg-white/[0.06] dark:hover:bg-white/[0.1] text-slate-800 dark:text-slate-100 font-medium px-4 py-2.5 rounded-lg border border-slate-200 dark:border-white/[0.08] transition-colors text-sm cursor-pointer whitespace-nowrap shrink-0"
                 >
-                  Edit DataFrame <ArrowRight className="w-3.5 h-3.5" />
+                  <span>Load sample fridge</span>
                 </button>
               ) : (
-                <span className="text-[11px] font-bold text-amber-400 bg-amber-950/40 border border-amber-800/40 px-2.5 py-1 rounded-full">
-                  Empty Fridge
-                </span>
+                <button
+                  id="btn-dash-recipes"
+                  type="button"
+                  onClick={() => onNavigate("recipes")}
+                  className="inline-flex items-center gap-2 bg-slate-100 hover:bg-slate-200 dark:bg-white/[0.06] dark:hover:bg-white/[0.1] text-slate-800 dark:text-slate-100 font-medium px-4 py-2.5 rounded-lg border border-slate-200 dark:border-white/[0.08] transition-colors text-sm cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  <Utensils className="w-4 h-4" />
+                  <span>{t.generateRecipes}</span>
+                </button>
+              )}
+
+              <button
+                id="btn-dash-inventory"
+                type="button"
+                onClick={() => onNavigate("ingredients")}
+                className="inline-flex items-center gap-1.5 px-3 py-2.5 text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              >
+                <Carrot className="w-4 h-4 text-slate-400" />
+                <span className="tabular-nums">{t.fridgeStock} ({numIngredients})</span>
+              </button>
+
+              <button
+                id="btn-dash-planner"
+                type="button"
+                onClick={() => onNavigate("planner")}
+                className="inline-flex items-center gap-1.5 px-3 py-2.5 text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              >
+                <CalendarDays className="w-4 h-4 text-slate-400" />
+                <span>{t.mealPlanner}</span>
+              </button>
+            </div>
+
+            {/* Quiet Language Selector Row */}
+            <div className="pt-4 border-t border-slate-100 dark:border-white/[0.06] flex flex-wrap items-center gap-1.5">
+              <span className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 mr-1.5">
+                <Languages className="w-3.5 h-3.5" />
+                <span>Language:</span>
+              </span>
+              {SUPPORTED_LANGUAGES.slice(0, 6).map((l) => (
+                <button
+                  key={l.code}
+                  type="button"
+                  onClick={() => setLanguage(l.code)}
+                  className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                    language === l.code
+                      ? "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-semibold"
+                      : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/[0.05] hover:text-slate-900 dark:hover:text-slate-200"
+                  }`}
+                >
+                  {l.nativeName}
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={() => setIsLanguageModalOpen(true)}
+                className="px-2.5 py-1 rounded-md text-xs font-medium text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 transition-colors cursor-pointer whitespace-nowrap"
+              >
+                All 14 languages
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Hero Visual Column */}
+        <div className="lg:col-span-5 relative min-h-[220px] lg:min-h-full bg-slate-100 dark:bg-[#0e1420] overflow-hidden border-t lg:border-t-0 lg:border-l border-slate-200 dark:border-white/[0.08]">
+          {!heroImgError ? (
+            <>
+              <img
+                src={HERO_IMAGE}
+                alt="Fresh heirloom tomatoes, spinach, eggs, and bell pepper ready for cooking"
+                className="w-full h-full object-cover"
+                referrerPolicy="no-referrer"
+                onError={() => setHeroImgError(true)}
+              />
+              <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/70 via-black/25 to-transparent pointer-events-none" />
+              <div className="absolute bottom-3.5 left-4 right-4 flex items-center justify-between text-xs text-white/90">
+                <span className="font-medium">Freshness-first meal planning</span>
+                <span className="text-white/70 tabular-nums">Multimodal Vision</span>
+              </div>
+            </>
+          ) : (
+            <div className="w-full h-full flex flex-col items-center justify-center p-8 text-slate-400 gap-2">
+              <ChefHat className="w-10 h-10 text-emerald-500/70" />
+              <span className="text-xs font-medium">Fresh ingredients, zero waste</span>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* 4-Column KPI Metric Strip */}
+      <KPICards ingredients={ingredients} recipes={recipes} />
+
+      {/* AI Studio Tools Row */}
+      <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <button
+          id="dash-card-gemini-chat"
+          type="button"
+          onClick={() => onNavigate("chat")}
+          className="text-left bg-white dark:bg-[#111827] border border-slate-200 dark:border-white/[0.08] hover:border-emerald-500/50 dark:hover:border-emerald-500/40 rounded-xl p-5 flex flex-col justify-between gap-4 transition-colors cursor-pointer group"
+        >
+          <div className="space-y-2">
+            <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+              <span>Multi-turn chat</span>
+              <Bot className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+            </div>
+            <h3 className="text-[15px] font-semibold text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+              Culinary Chatbot
+            </h3>
+            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+              Ask Chef Remi for substitutions, pantry tips, and step-by-step guidance.
+            </p>
+          </div>
+          <span className="inline-flex items-center text-xs font-medium text-emerald-600 dark:text-emerald-400 gap-1">
+            Open chat <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+          </span>
+        </button>
+
+        <button
+          id="dash-card-live-voice"
+          type="button"
+          onClick={() => onNavigate("voice")}
+          className="text-left bg-white dark:bg-[#111827] border border-slate-200 dark:border-white/[0.08] hover:border-sky-500/50 dark:hover:border-sky-500/40 rounded-xl p-5 flex flex-col justify-between gap-4 transition-colors cursor-pointer group"
+        >
+          <div className="space-y-2">
+            <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+              <span>Live audio API</span>
+              <Mic className="w-4 h-4 text-sky-600 dark:text-sky-400" />
+            </div>
+            <h3 className="text-[15px] font-semibold text-slate-900 dark:text-white group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">
+              Hands-Free Voice Assistant
+            </h3>
+            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+              Talk through timers and recipe steps while your hands are busy cooking.
+            </p>
+          </div>
+          <span className="inline-flex items-center text-xs font-medium text-sky-600 dark:text-sky-400 gap-1">
+            Start voice call <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+          </span>
+        </button>
+
+        <button
+          id="dash-card-veo-video"
+          type="button"
+          onClick={() => onNavigate("video")}
+          className="text-left bg-white dark:bg-[#111827] border border-slate-200 dark:border-white/[0.08] hover:border-indigo-500/50 dark:hover:border-indigo-500/40 rounded-xl p-5 flex flex-col justify-between gap-4 transition-colors cursor-pointer group"
+        >
+          <div className="space-y-2">
+            <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+              <span>Veo 3 studio</span>
+              <Film className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+            </div>
+            <h3 className="text-[15px] font-semibold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+              Recipe Video Studio
+            </h3>
+            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+              Create short culinary previews and reels directly from generated dishes.
+            </p>
+          </div>
+          <span className="inline-flex items-center text-xs font-medium text-indigo-600 dark:text-indigo-400 gap-1">
+            Create video <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+          </span>
+        </button>
+      </section>
+
+      {/* Main 2-Column Workspace Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Left 2 Columns */}
+        <div className="lg:col-span-2 space-y-6">
+          {/* Smart Fridge Inventory */}
+          <section className="bg-white dark:bg-[#111827] border border-slate-200 dark:border-white/[0.08] rounded-xl p-6">
+            <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-100 dark:border-white/[0.06]">
+              <div>
+                <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+                  Fridge Inventory
+                </h2>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
+                  {numIngredients > 0
+                    ? `${numIngredients} verified items ready for recipe generation`
+                    : "No ingredients logged yet"}
+                </p>
+              </div>
+              {numIngredients > 0 && (
+                <button
+                  type="button"
+                  onClick={() => onNavigate("ingredients")}
+                  className="text-xs font-medium text-emerald-600 dark:text-emerald-400 hover:underline inline-flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  Edit inventory <ArrowRight className="w-3.5 h-3.5" />
+                </button>
               )}
             </div>
 
-            {/* If Empty: One-Click Starter Baskets */}
             {numIngredients === 0 ? (
-              <div className="space-y-4">
-                <div className="text-center py-6 px-4 bg-slate-950/60 rounded-xl border border-dashed border-slate-800">
-                  <Salad className="w-8 h-8 text-slate-400 mx-auto mb-2" />
-                  <p className="text-sm text-slate-200 font-semibold">Your virtual fridge is empty</p>
-                  <p className="text-xs text-slate-400 mt-1 max-w-md mx-auto leading-relaxed">
-                    Upload a photo of your fridge, or choose a one-click starter basket below to instantly explore AI recipes.
-                  </p>
+              <div className="pt-5 space-y-5">
+                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 py-4 px-4 rounded-lg bg-slate-50 dark:bg-[#0e1420] border border-dashed border-slate-300 dark:border-white/[0.12]">
+                  <div className="flex items-center gap-3">
+                    <Salad className="w-5 h-5 text-slate-400 shrink-0" />
+                    <div>
+                      <p className="text-sm font-medium text-slate-800 dark:text-slate-100">
+                        Your virtual fridge is empty
+                      </p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                        Upload a fridge photo or load a starter basket to test recipe generation.
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate("upload")}
+                    className="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-400 text-white dark:text-slate-950 text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0 transition-colors"
+                  >
+                    Scan photo
+                  </button>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1">
                   {starterBaskets.map((basket) => (
-                    <div
+                    <button
                       key={basket.id}
+                      type="button"
                       onClick={onLoadSampleData}
-                      className="p-4 rounded-xl bg-slate-950/70 hover:bg-slate-950 border border-slate-800 hover:border-emerald-500/50 cursor-pointer transition-all flex flex-col justify-between shadow-sm group"
+                      className="text-left p-4 rounded-lg bg-slate-50 dark:bg-[#0e1420] hover:bg-slate-100 dark:hover:bg-white/[0.04] transition-colors cursor-pointer group flex flex-col justify-between gap-3"
                     >
                       <div>
-                        <div className="flex items-center justify-between mb-1.5">
-                          <span className="text-xl">{basket.icon}</span>
-                          <span className="text-[10px] font-bold text-emerald-400 bg-emerald-950/60 px-2 py-0.5 rounded-full group-hover:bg-emerald-500 group-hover:text-slate-950 transition-colors">
-                            1-Click Load
-                          </span>
-                        </div>
-                        <h3 className="font-bold text-white text-xs">{basket.title}</h3>
-                        <p className="text-[11px] text-slate-400 mt-1 leading-relaxed line-clamp-2">
+                        <h3 className="text-sm font-semibold text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                          {basket.title}
+                        </h3>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
                           {basket.desc}
                         </p>
                       </div>
-                      <div className="mt-3 pt-2 border-t border-slate-850 flex items-center justify-between text-[11px] text-emerald-400 font-semibold">
-                        <span>Load Items</span>
-                        <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-                      </div>
-                    </div>
+                      <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                        Load basket <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
+                      </span>
+                    </button>
                   ))}
                 </div>
               </div>
             ) : (
-              /* If Populated: Organized Crisper Sections */
-              <div className="space-y-4">
-                {/* Produce Section */}
-                {produceItems.length > 0 && (
-                  <div className="space-y-2">
-                    <div className="flex items-center gap-1.5 text-xs font-bold text-slate-300">
-                      <Salad className="w-3.5 h-3.5 text-emerald-400" />
-                      <span>Crisper Produce ({produceItems.length})</span>
-                    </div>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                      {produceItems.map((item, idx) => (
-                        <div
-                          key={idx}
-                          className="p-3 rounded-xl bg-slate-950/70 border border-slate-800/90 flex flex-col justify-between shadow-sm"
-                        >
-                          <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold text-white truncate">{item.name}</span>
-                            <span className="text-[10px] text-emerald-400 font-semibold bg-emerald-950/50 px-1.5 py-0.5 rounded">
-                              {item.confidence}%
-                            </span>
-                          </div>
-                          <div className="mt-2 flex items-center justify-between text-[11px] text-slate-400">
-                            <span className="text-slate-400">{item.category}</span>
-                            <span className="text-slate-300 font-mono font-medium">{item.quantity}</span>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {/* Protein & Dairy Section */}
-                {proteinDairyItems.length > 0 && (
-                  <div className="space-y-2 pt-2">
-                    <div className="flex items-center gap-1.5 text-xs font-bold text-slate-300">
-                      <Milk className="w-3.5 h-3.5 text-sky-400" />
-                      <span>Chilled Protein & Dairy ({proteinDairyItems.length})</span>
-                    </div>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                      {proteinDairyItems.map((item, idx) => (
-                        <div
-                          key={idx}
-                          className="p-3 rounded-xl bg-slate-950/70 border border-slate-800/90 flex flex-col justify-between shadow-sm"
-                        >
-                          <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold text-white truncate">{item.name}</span>
-                            <span className="text-[10px] text-sky-400 font-semibold bg-sky-950/50 px-1.5 py-0.5 rounded">
-                              {item.confidence}%
-                            </span>
-                          </div>
-                          <div className="mt-2 flex items-center justify-between text-[11px] text-slate-400">
-                            <span className="text-slate-400">{item.category}</span>
-                            <span className="text-slate-300 font-mono font-medium">{item.quantity}</span>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {/* Pantry / Condiments Section */}
-                {pantryItems.length > 0 && (
-                  <div className="space-y-2 pt-2">
-                    <div className="flex items-center gap-1.5 text-xs font-bold text-slate-300">
-                      <Egg className="w-3.5 h-3.5 text-purple-400" />
-                      <span>Pantry & Seasonings ({pantryItems.length})</span>
-                    </div>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                      {pantryItems.map((item, idx) => (
-                        <div
-                          key={idx}
-                          className="p-3 rounded-xl bg-slate-950/70 border border-slate-800/90 flex flex-col justify-between shadow-sm"
-                        >
-                          <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold text-white truncate">{item.name}</span>
-                            <span className="text-[10px] text-purple-400 font-semibold bg-purple-950/50 px-1.5 py-0.5 rounded">
-                              {item.confidence}%
-                            </span>
-                          </div>
-                          <div className="mt-2 flex items-center justify-between text-[11px] text-slate-400">
-                            <span className="text-slate-400">{item.category}</span>
-                            <span className="text-slate-300 font-mono font-medium">{item.quantity}</span>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
+              <div className="pt-4 space-y-5">
+                {renderInventoryGroup("Crisper produce", produceItems)}
+                {renderInventoryGroup("Protein & dairy", proteinDairyItems)}
+                {renderInventoryGroup("Pantry & seasonings", pantryItems)}
               </div>
             )}
-          </div>
+          </section>
 
-          {/* Cooking Workflow Pipeline */}
-          <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 shadow-sm">
-            <h2 className="text-base font-bold text-white mb-4 flex items-center justify-between">
-              <span>Culinary Pipeline Flow</span>
-              <span className="text-xs text-slate-400 font-medium">Smart step-by-step assistant</span>
-            </h2>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              {/* Step 1 */}
-              <div
-                onClick={() => onNavigate("upload")}
-                className={`p-4 rounded-xl border cursor-pointer transition-all ${
-                  numIngredients > 0
-                    ? "bg-slate-950/70 border-emerald-500/40 text-slate-200 hover:border-emerald-500/70 shadow-sm"
-                    : "bg-slate-950/70 border-slate-800/90 hover:border-emerald-500/40 text-slate-300 shadow-sm"
-                }`}
-              >
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-bold text-emerald-400">STEP 1</span>
-                  {numIngredients > 0 ? (
-                    <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                  ) : (
-                    <Camera className="w-4 h-4 text-emerald-400" />
-                  )}
-                </div>
-                <h3 className="font-bold text-white text-sm">Scan & Detect Ingredients</h3>
-                <p className="text-xs text-slate-400 mt-1 leading-relaxed">
-                  {numIngredients > 0
-                    ? `${numIngredients} items identified with Gemini Vision AI.`
-                    : "Snap or upload a photo of your shelves or pantry."}
-                </p>
-              </div>
-
-              {/* Step 2 */}
-              <div
-                onClick={() => onNavigate("ingredients")}
-                className={`p-4 rounded-xl border cursor-pointer transition-all ${
-                  numIngredients > 0
-                    ? "bg-slate-950/70 border-sky-500/40 text-slate-200 hover:border-sky-500/70 shadow-sm"
-                    : "bg-slate-950/70 border-slate-800/90 hover:border-sky-500/40 text-slate-400 shadow-sm"
-                }`}
-              >
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-bold text-sky-400">STEP 2</span>
-                  <Carrot className="w-4 h-4 text-sky-400" />
-                </div>
-                <h3 className="font-bold text-white text-sm">Review & Edit DataFrame</h3>
-                <p className="text-xs text-slate-400 mt-1 leading-relaxed">
-                  Refine detection confidence scores, quantities, or add pantry items.
-                </p>
-              </div>
-
-              {/* Step 3 */}
-              <div
-                onClick={() => onNavigate("recipes")}
-                className={`p-4 rounded-xl border cursor-pointer transition-all ${
-                  numRecipes > 0
-                    ? "bg-slate-950/70 border-purple-500/40 text-slate-200 hover:border-purple-500/70 shadow-sm"
-                    : "bg-slate-950/70 border-slate-800/90 hover:border-purple-500/40 text-slate-400 shadow-sm"
-                }`}
-              >
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-bold text-purple-400">STEP 3</span>
-                  <Utensils className="w-4 h-4 text-purple-400" />
-                </div>
-                <h3 className="font-bold text-white text-sm">Chef Recipe Engine</h3>
-                <p className="text-xs text-slate-400 mt-1 leading-relaxed">
-                  Generate zero-waste meals tailored to your diet & prep time.
-                </p>
-              </div>
-
-              {/* Step 4 */}
-              <div
-                onClick={() => onNavigate("sustainability")}
-                className="p-4 rounded-xl bg-slate-950/70 border border-slate-800/90 hover:border-amber-500/40 cursor-pointer transition-all shadow-sm"
-              >
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-bold text-amber-400">STEP 4</span>
-                  <Leaf className="w-4 h-4 text-amber-400" />
-                </div>
-                <h3 className="font-bold text-white text-sm">Eco & Waste Savings</h3>
-                <p className="text-xs text-slate-400 mt-1 leading-relaxed">
-                  Track domestic food rescued, carbon averted, and preservation tips.
-                </p>
-              </div>
+          {/* 4-Step Workflow */}
+          <section className="bg-white dark:bg-[#111827] border border-slate-200 dark:border-white/[0.08] rounded-xl p-6">
+            <div className="pb-4 border-b border-slate-100 dark:border-white/[0.06] flex items-baseline justify-between gap-4">
+              <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+                How It Works
+              </h2>
+              <span className="text-xs text-slate-500 dark:text-slate-400">
+                Four-step workflow
+              </span>
             </div>
-          </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:gap-x-8 sm:gap-y-5 pt-4">
+              {[
+                {
+                  num: "01",
+                  title: "Scan & detect ingredients",
+                  desc:
+                    numIngredients > 0
+                      ? `${numIngredients} items identified with vision AI.`
+                      : "Snap or upload a photo of your shelves or pantry.",
+                  page: "upload" as NavigationPage,
+                  done: numIngredients > 0,
+                },
+                {
+                  num: "02",
+                  title: "Review & edit stock",
+                  desc: "Refine confidence scores, quantities, or add pantry staples.",
+                  page: "ingredients" as NavigationPage,
+                  done: false,
+                },
+                {
+                  num: "03",
+                  title: "Generate tailored recipes",
+                  desc: "Match meals to your diet, cuisine, and available cook time.",
+                  page: "recipes" as NavigationPage,
+                  done: numRecipes > 0,
+                },
+                {
+                  num: "04",
+                  title: "Track waste savings",
+                  desc: "Measure food rescued, grocery savings, and storage tips.",
+                  page: "sustainability" as NavigationPage,
+                  done: false,
+                },
+              ].map((step) => (
+                <button
+                  key={step.num}
+                  type="button"
+                  onClick={() => onNavigate(step.page)}
+                  className="text-left py-3 sm:py-1 flex items-start gap-3 group cursor-pointer"
+                >
+                  <span className="font-mono text-xs font-medium text-emerald-600 dark:text-emerald-400 mt-0.5 tabular-nums shrink-0">
+                    {step.num}.
+                  </span>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <h3 className="text-sm font-semibold text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                        {step.title}
+                      </h3>
+                      {step.done && (
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                      )}
+                    </div>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">
+                      {step.desc}
+                    </p>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </section>
         </div>
 
-        {/* Right Col: Waste Score Card & Recent Recipes */}
+        {/* Right Column */}
         <div className="space-y-6">
-          {/* Sustainability & Impact Widget */}
-          <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 shadow-sm">
-            <h2 className="text-base font-bold text-white flex items-center gap-2 mb-4">
-              <Leaf className="w-4 h-4 text-emerald-400" />
-              <span>Food Waste Prevention</span>
-            </h2>
+          {/* Waste Prevention Summary */}
+          <section className="bg-white dark:bg-[#111827] border border-slate-200 dark:border-white/[0.08] rounded-xl p-6">
+            <div className="flex items-center justify-between gap-2 pb-4 border-b border-slate-100 dark:border-white/[0.06]">
+              <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+                Waste Prevention
+              </h2>
+              <Leaf className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+            </div>
 
             {numRecipes > 0 ? (
-              <div className="space-y-4">
+              <div className="pt-4 space-y-4">
                 <div className="flex items-baseline justify-between">
-                  <span className="text-4xl font-extrabold text-emerald-400">{wasteScore}%</span>
-                  <span className="text-xs font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/20 px-2.5 py-1 rounded-full">
-                    High Efficiency
+                  <span className="text-3xl font-bold text-slate-900 dark:text-white tabular-nums">
+                    {wasteScore}%
+                  </span>
+                  <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                    Ingredient utilization
                   </span>
                 </div>
-                <div className="w-full bg-slate-800 rounded-full h-2.5 overflow-hidden">
+                <div className="w-full bg-slate-100 dark:bg-white/[0.06] rounded-full h-2 overflow-hidden">
                   <div
-                    className="bg-gradient-to-r from-emerald-500 to-teal-400 h-2.5 rounded-full"
+                    className="bg-emerald-500 h-2 rounded-full transition-all duration-300"
                     style={{ width: `${wasteScore}%` }}
                   />
                 </div>
-                <p className="text-xs text-slate-300 leading-relaxed">
-                  You are utilizing nearly all detected perishable fridge items, saving grocery money and carbon emissions.
+                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                  Your current recipes use most perishable items before spoilage.
                 </p>
 
-                <div className="pt-2 border-t border-slate-800 grid grid-cols-2 gap-2 text-center">
-                  <div className="p-2 bg-slate-950/60 rounded-xl border border-slate-850">
-                    <span className="text-[10px] text-slate-400 block">Est. Grocery Saved</span>
-                    <span className="text-sm font-bold text-emerald-400">$18.50 / wk</span>
+                <div className="pt-4 border-t border-slate-100 dark:border-white/[0.06] grid grid-cols-2 gap-4 tabular-nums">
+                  <div>
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                      Est. grocery saved
+                    </div>
+                    <div className="text-sm font-semibold text-slate-900 dark:text-white mt-0.5">
+                      $18.50 / wk
+                    </div>
                   </div>
-                  <div className="p-2 bg-slate-950/60 rounded-xl border border-slate-850">
-                    <span className="text-[10px] text-slate-400 block">CO₂ Emissions Averted</span>
-                    <span className="text-sm font-bold text-sky-400">3.4 kg</span>
+                  <div>
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                      CO₂ averted
+                    </div>
+                    <div className="text-sm font-semibold text-slate-900 dark:text-white mt-0.5">
+                      3.4 kg
+                    </div>
                   </div>
                 </div>
               </div>
             ) : (
-              <div className="text-center py-6 text-slate-400 text-xs">
+              <div className="pt-4 space-y-3 text-xs text-slate-500 dark:text-slate-400">
                 <p className="leading-relaxed">
-                  Scan your fridge and generate recipes to calculate domestic waste prevention score.
+                  Scan your fridge and generate recipes to calculate your waste prevention score.
                 </p>
-                <div className="w-full bg-slate-800 rounded-full h-2 mt-4 overflow-hidden">
-                  <div className="bg-slate-700 h-2 w-0" />
-                </div>
+                <div className="w-full bg-slate-100 dark:bg-white/[0.06] rounded-full h-2" />
               </div>
             )}
-          </div>
+          </section>
 
-          {/* Quick Recipe Spotlight */}
-          <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 shadow-sm">
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-2">
+          {/* Recent & Favorite Recipes */}
+          <section className="bg-white dark:bg-[#111827] border border-slate-200 dark:border-white/[0.08] rounded-xl p-6">
+            <div className="flex items-center justify-between border-b border-slate-100 dark:border-white/[0.06] pb-3">
+              <div className="flex items-center gap-4">
                 <button
                   type="button"
                   onClick={() => setDashboardRecipeTab("recent")}
-                  className={`text-xs font-bold pb-1 border-b-2 transition-all cursor-pointer flex items-center gap-1.5 ${
+                  className={`text-xs font-semibold pb-3 -mb-[13px] border-b-2 transition-colors cursor-pointer whitespace-nowrap tabular-nums ${
                     dashboardRecipeTab === "recent"
-                      ? "text-white border-amber-400"
-                      : "text-slate-400 border-transparent hover:text-slate-200"
+                      ? "text-slate-900 dark:text-white border-emerald-500"
+                      : "text-slate-500 dark:text-slate-400 border-transparent hover:text-slate-800 dark:hover:text-slate-200"
                   }`}
                 >
-                  <Flame className="w-3.5 h-3.5 text-amber-400" />
-                  <span>Recent ({numRecipes})</span>
+                  Recent ({numRecipes})
                 </button>
                 <button
                   type="button"
                   onClick={() => setDashboardRecipeTab("favorites")}
-                  className={`text-xs font-bold pb-1 border-b-2 transition-all cursor-pointer flex items-center gap-1.5 ${
+                  className={`text-xs font-semibold pb-3 -mb-[13px] border-b-2 transition-colors cursor-pointer whitespace-nowrap tabular-nums ${
                     dashboardRecipeTab === "favorites"
-                      ? "text-rose-400 border-rose-400"
-                      : "text-slate-400 border-transparent hover:text-rose-300"
+                      ? "text-slate-900 dark:text-white border-emerald-500"
+                      : "text-slate-500 dark:text-slate-400 border-transparent hover:text-slate-800 dark:hover:text-slate-200"
                   }`}
                 >
-                  <Heart
-                    className={`w-3.5 h-3.5 ${
-                      numFavorites > 0 ? "fill-rose-500 text-rose-500" : "text-rose-400"
-                    }`}
-                  />
-                  <span>Favorites ({numFavorites})</span>
+                  Favorites ({numFavorites})
                 </button>
               </div>
-
               <button
+                type="button"
                 onClick={() => onNavigate("recipes")}
-                className="text-[11px] font-semibold text-sky-400 hover:underline cursor-pointer"
+                className="text-xs font-medium text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer whitespace-nowrap"
               >
-                Explore All →
+                View all
               </button>
             </div>
 
-            {dashboardRecipeTab === "recent" ? (
-              numRecipes === 0 ? (
-                <div className="text-center py-6 text-slate-400 text-xs">
-                  <p>No recipes generated yet in this session.</p>
+            {activeRecipeList.length === 0 ? (
+              <div className="py-6 text-center text-xs text-slate-500 dark:text-slate-400 space-y-2">
+                <p>
+                  {dashboardRecipeTab === "recent"
+                    ? "No recipes generated in this session yet."
+                    : "No favorite recipes saved yet."}
+                </p>
+                {dashboardRecipeTab === "recent" && (
                   <button
-                    onClick={() => (numIngredients > 0 ? onNavigate("recipes") : onNavigate("upload"))}
-                    className="mt-3 text-xs font-bold text-emerald-400 hover:underline cursor-pointer inline-block"
+                    type="button"
+                    onClick={() => onNavigate(numIngredients > 0 ? "recipes" : "upload")}
+                    className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
                   >
-                    {numIngredients > 0 ? "Generate Recipes Now →" : "Scan Fridge First →"}
+                    {numIngredients > 0 ? "Generate recipes" : "Scan fridge first"}
                   </button>
-                </div>
-              ) : (
-                <div className="space-y-2.5">
-                  {recipes.slice(0, 3).map((recipe, idx) => {
-                    const isFav = isFavorite(recipe);
-                    return (
-                      <div
-                        key={recipe.id || `${recipe.title}-${idx}`}
-                        onClick={() => setActiveModalRecipe(recipe)}
-                        className="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 hover:border-emerald-500/40 cursor-pointer transition-all shadow-sm group flex flex-col gap-2.5"
-                      >
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-2">
-                              <h4 className="text-xs font-bold text-white truncate group-hover:text-emerald-400 transition-colors">
-                                {recipe.title}
-                              </h4>
-                              <span className="text-[10px] text-amber-400 font-semibold bg-amber-950/50 px-1.5 py-0.2 rounded shrink-0">
-                                ⏱️ {recipe.totalTimeMinutes}m
-                              </span>
-                            </div>
-                            <p className="text-[11px] text-slate-400 line-clamp-1 mt-0.5">
-                              {recipe.description}
-                            </p>
-                          </div>
-                          {onToggleFavorite && (
-                            <button
-                              id={`btn-dashboard-fav-${idx}`}
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                onToggleFavorite(recipe);
-                              }}
-                              className={`p-1.5 rounded-lg border transition-all cursor-pointer shrink-0 ${
-                                isFav
-                                  ? "bg-rose-500/20 text-rose-400 border-rose-500/40"
-                                  : "text-slate-500 hover:text-rose-400 border-transparent hover:bg-slate-900"
-                              }`}
-                              title={isFav ? "Saved to Favorites" : "Add to Favorites"}
-                            >
-                              <Heart
-                                className={`w-3.5 h-3.5 ${
-                                  isFav ? "fill-rose-500 text-rose-500" : ""
-                                }`}
-                              />
-                            </button>
-                          )}
-                        </div>
-
-                        {/* Interactive View Steps & PDF action bar */}
-                        <div className="flex items-center gap-2 pt-1 border-t border-slate-900">
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setActiveModalRecipe(recipe);
-                            }}
-                            className="flex-1 py-1.5 px-2.5 bg-sky-600/90 hover:bg-sky-500 text-white font-bold rounded-lg text-[11px] transition-all flex items-center justify-center gap-1 cursor-pointer"
-                          >
-                            <Eye className="w-3 h-3" />
-                            <span>View Steps</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              generateRecipePDF(recipe);
-                            }}
-                            className="py-1.5 px-2.5 bg-slate-900 hover:bg-emerald-950/60 text-slate-300 hover:text-emerald-400 border border-slate-800 hover:border-emerald-500/40 rounded-lg text-[11px] font-semibold transition-all flex items-center justify-center gap-1 cursor-pointer"
-                            title="Download Clean PDF Recipe Sheet"
-                          >
-                            <Download className="w-3 h-3" />
-                            <span>PDF</span>
-                          </button>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )
-            ) : numFavorites === 0 ? (
-              <div className="text-center py-6 text-slate-400 text-xs">
-                <p>No favorite recipes saved yet.</p>
-                <span className="text-[11px] text-slate-500 block mt-1">
-                  Click the heart icon on any recipe to save it for offline cooking.
-                </span>
+                )}
               </div>
             ) : (
-              <div className="space-y-2.5">
-                {favoriteRecipes.slice(0, 3).map((recipe, idx) => (
-                  <div
-                    key={recipe.id || `${recipe.title}-${idx}`}
-                    onClick={() => setActiveModalRecipe(recipe)}
-                    className="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 hover:border-rose-500/40 cursor-pointer transition-all shadow-sm group flex flex-col gap-2.5"
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2">
-                          <h4 className="text-xs font-bold text-white truncate group-hover:text-rose-300 transition-colors">
+              <div className="divide-y divide-slate-100 dark:divide-white/[0.06] pt-1">
+                {activeRecipeList.slice(0, 3).map((recipe, idx) => {
+                  const fav = isFavorite(recipe);
+                  return (
+                    <div
+                      key={recipe.id || `${recipe.title}-${idx}`}
+                      className="py-3.5 space-y-2.5 group"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div
+                          onClick={() => setActiveModalRecipe(recipe)}
+                          className="min-w-0 flex-1 cursor-pointer"
+                        >
+                          <h4 className="text-sm font-semibold text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors truncate">
                             {recipe.title}
                           </h4>
-                          <span className="text-[10px] text-rose-400 font-semibold bg-rose-950/50 px-1.5 py-0.2 rounded shrink-0">
-                            ⏱️ {recipe.totalTimeMinutes}m
-                          </span>
+                          <div className="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
+                            <span>{recipe.cuisine}</span>
+                            <span aria-hidden="true">·</span>
+                            <span>{recipe.totalTimeMinutes} min</span>
+                            <span aria-hidden="true">·</span>
+                            <span>{recipe.difficulty}</span>
+                          </div>
                         </div>
-                        <p className="text-[11px] text-slate-400 line-clamp-1 mt-0.5">
-                          {recipe.description}
-                        </p>
+                        {onToggleFavorite && (
+                          <button
+                            id={`btn-dashboard-fav-${dashboardRecipeTab}-${idx}`}
+                            type="button"
+                            onClick={() => onToggleFavorite(recipe)}
+                            aria-label={fav ? "Remove from favorites" : "Add to favorites"}
+                            className="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 transition-colors cursor-pointer shrink-0"
+                          >
+                            <Heart
+                              className={`w-4 h-4 ${
+                                fav ? "fill-rose-500 text-rose-500" : ""
+                              }`}
+                            />
+                          </button>
+                        )}
                       </div>
-                      {onToggleFavorite && (
-                        <button
-                          id={`btn-dashboard-fav-item-${idx}`}
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onToggleFavorite(recipe);
-                          }}
-                          className="p-1.5 rounded-lg border bg-rose-500/20 text-rose-400 border-rose-500/40 transition-all cursor-pointer shrink-0"
-                          title="Remove from Favorites"
-                        >
-                          <Heart className="w-3.5 h-3.5 fill-rose-500 text-rose-500" />
-                        </button>
-                      )}
-                    </div>
 
-                    {/* Interactive View Steps & PDF action bar */}
-                    <div className="flex items-center gap-2 pt-1 border-t border-slate-900">
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setActiveModalRecipe(recipe);
-                        }}
-                        className="flex-1 py-1.5 px-2.5 bg-rose-600/90 hover:bg-rose-500 text-white font-bold rounded-lg text-[11px] transition-all flex items-center justify-center gap-1 cursor-pointer"
-                      >
-                        <Eye className="w-3 h-3" />
-                        <span>View Steps</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          generateRecipePDF(recipe);
-                        }}
-                        className="py-1.5 px-2.5 bg-slate-900 hover:bg-emerald-950/60 text-slate-300 hover:text-emerald-400 border border-slate-800 hover:border-emerald-500/40 rounded-lg text-[11px] font-semibold transition-all flex items-center justify-center gap-1 cursor-pointer"
-                        title="Download Clean PDF Recipe Sheet"
-                      >
-                        <Download className="w-3 h-3" />
-                        <span>PDF</span>
-                      </button>
+                      <div className="flex items-center gap-3 text-xs">
+                        <button
+                          type="button"
+                          onClick={() => setActiveModalRecipe(recipe)}
+                          className="inline-flex items-center gap-1 font-medium text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                          <span>View steps</span>
+                        </button>
+                        <span className="text-slate-200 dark:text-slate-700" aria-hidden="true">
+                          |
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => generateRecipePDF(recipe)}
+                          className="inline-flex items-center gap-1 font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer transition-colors"
+                        >
+                          <Download className="w-3.5 h-3.5" />
+                          <span>Export PDF</span>
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
-          </div>
-
-          {/* MirAI Academic Capstone Info Box */}
-          <div className="bg-emerald-950/30 border border-emerald-800/40 rounded-2xl p-5 text-xs text-emerald-200 shadow-sm">
-            <div className="font-bold flex items-center gap-1.5 text-emerald-300 mb-1.5">
-              <Award className="w-4 h-4 text-emerald-400" /> MirAI Final Capstone Architecture
-            </div>
-            <p className="text-emerald-300/80 leading-relaxed text-[11px]">
-              Powered by React 18, Vite, and Gemini 3.7 Flash multimodal vision for smart zero-waste cooking and multilingual recipe generation.
-            </p>
-          </div>
+          </section>
         </div>
       </div>
 
-      {/* Direct Recipe Detail Modal on Dashboard */}
+      {/* Recipe Detail Modal */}
       <RecipeDetailModal
         recipe={activeModalRecipe}
         onClose={() => setActiveModalRecipe(null)}

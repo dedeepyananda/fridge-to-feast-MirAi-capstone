@@ -22,7 +22,7 @@ import { Menu, Sparkles, Sun, Moon, Play, HelpCircle, Globe, Languages, ChefHat 
 import { useTheme } from "./context/ThemeContext";
 import { useAuth } from "./context/AuthContext";
 import { useLanguage } from "./context/LanguageContext";
-import { db } from "./firebase";
+import { auth, db, handleFirestoreError, OperationType } from "./firebase";
 import { doc, getDoc } from "firebase/firestore";
 
 export default function App() {
@@ -31,7 +31,7 @@ export default function App() {
   const [isTourOpen, setIsTourOpen] = useState<boolean>(false);
 
   const { effectiveTheme, toggleTheme } = useTheme();
-  const { user, loading, saveUserDataToCloud, signOut } = useAuth();
+  const { user, loading, saveUserDataToCloud, setCloudSyncStatus, signOut } = useAuth();
   const { currentLangMeta, setIsLanguageModalOpen, t } = useLanguage();
 
   // Session State
@@ -124,15 +124,22 @@ export default function App() {
     }
   };
 
-  // Sync state with Firestore on user login
+  // Sync state with Firestore on user login (only when backed by a real Firebase Auth session)
   useEffect(() => {
-    if (!user) return;
+    if (loading || !user) return;
+    if (!auth.currentUser || auth.currentUser.uid !== user.uid) {
+      setCloudSyncStatus("offline");
+      return;
+    }
 
     let isMounted = true;
+    const userDocPath = `users/${user.uid}`;
     const fetchUserData = async () => {
       try {
+        setCloudSyncStatus("syncing");
         const userDoc = await getDoc(doc(db, "users", user.uid));
-        if (userDoc.exists() && isMounted) {
+        if (!isMounted) return;
+        if (userDoc.exists()) {
           const data = userDoc.data();
           if (data.ingredients && Array.isArray(data.ingredients) && data.ingredients.length > 0) {
             setIngredients(data.ingredients);
@@ -146,7 +153,8 @@ export default function App() {
           if (data.userPreferences) {
             setUserPreferences((prev) => ({ ...prev, ...data.userPreferences }));
           }
-        } else if (!userDoc.exists()) {
+          setCloudSyncStatus("synced");
+        } else {
           // Initialize user's cloud document with initial state
           await saveUserDataToCloud({
             ingredients,
@@ -156,7 +164,9 @@ export default function App() {
           });
         }
       } catch (err) {
-        console.error("Firestore user sync error:", err);
+        if (!isMounted) return;
+        handleFirestoreError(err, OperationType.GET, userDocPath);
+        setCloudSyncStatus("offline");
       }
     };
 
@@ -164,7 +174,7 @@ export default function App() {
     return () => {
       isMounted = false;
     };
-  }, [user]);
+  }, [loading, user]);
 
   // Toggle recipe favorite handler
   const handleToggleFavorite = (recipe: Recipe) => {
@@ -291,14 +301,24 @@ export default function App() {
     );
   }
 
-  return (
-    <div className="relative flex h-screen w-full bg-slate-100 dark:bg-[#090e17] text-slate-900 dark:text-slate-100 overflow-hidden font-sans transition-colors">
-      {/* Ambient Lighting Orbs for Deep Refraction behind Glass panels */}
-      <div className="fixed -top-40 -left-40 w-[38rem] h-[38rem] bg-emerald-500/20 dark:bg-emerald-500/25 rounded-full blur-[110px] pointer-events-none animate-glow-slow" />
-      <div className="fixed top-1/3 -right-40 w-[42rem] h-[42rem] bg-sky-500/20 dark:bg-sky-500/25 rounded-full blur-[120px] pointer-events-none animate-glow-reverse" />
-      <div className="fixed -bottom-40 left-1/4 w-[45rem] h-[45rem] bg-purple-500/15 dark:bg-purple-600/20 rounded-full blur-[130px] pointer-events-none animate-glow-slow" />
-      <div className="fixed bottom-20 -right-20 w-80 h-80 bg-rose-500/10 dark:bg-rose-500/15 rounded-full blur-[90px] pointer-events-none animate-glow-reverse" />
+  const pageTitleMap: Record<NavigationPage, string> = {
+    dashboard: t.dashboard || "Dashboard",
+    upload: t.scanCapture || "Scan Fridge",
+    ingredients: t.fridgeStock || "Ingredients",
+    recipes: t.chefRecipes || "Recipes",
+    planner: t.mealPlanner || "Meal Planner",
+    analytics: t.nutritionAnalytics || "Analytics",
+    sustainability: t.foodWasteImpact || "Sustainability",
+    settings: t.kitchenSettings || "Settings",
+    about: t.aboutDocs || "About",
+    chat: t.geminiChatbot || "Culinary Chatbot",
+    voice: t.liveVoiceAssistant || "Voice Assistant",
+    video: t.veoVideoStudio || "Video Studio",
+    streamlit: "Python Edition",
+  };
 
+  return (
+    <div className="relative flex h-screen w-full bg-[#f6f8fa] dark:bg-[#0b0f17] text-slate-900 dark:text-slate-100 overflow-hidden font-sans transition-colors">
       {/* Desktop Sidebar */}
       <div className="relative z-20 hidden md:flex shrink-0">
         <Sidebar
@@ -315,8 +335,8 @@ export default function App() {
 
       {/* Mobile Drawer */}
       {isMobileMenuOpen && (
-        <div className="fixed inset-0 z-50 flex md:hidden bg-slate-950/60 backdrop-blur-md">
-          <div className="w-64 h-full bg-white/90 dark:bg-slate-950/90 backdrop-blur-2xl shadow-2xl border-r border-white/20 dark:border-white/10">
+        <div className="fixed inset-0 z-50 flex md:hidden bg-slate-950/45 backdrop-blur-sm">
+          <div className="w-64 h-full bg-white dark:bg-[#0d121d] shadow-2xl border-r border-slate-200 dark:border-white/[0.08]">
             <Sidebar
               currentPage={currentPage}
               onNavigate={handleNavigate}
@@ -340,85 +360,93 @@ export default function App() {
 
       {/* Main Content Area */}
       <div className="relative z-10 flex-1 flex flex-col h-full overflow-hidden">
-        {/* Glass Header Bar */}
-        <header className="glass-header flex items-center justify-between px-4 py-3 bg-white/70 dark:bg-slate-950/70 backdrop-blur-2xl border-b border-white/60 dark:border-white/10 shrink-0 transition-colors">
-          <div className="flex items-center gap-3">
+        {/* Clean Single-Row Top Bar */}
+        <header className="glass-header h-14 flex items-center justify-between gap-4 px-4 md:px-8 bg-white/90 dark:bg-[#0b0f17]/90 backdrop-blur-md border-b border-slate-200 dark:border-white/[0.08] shrink-0 transition-colors">
+          <div className="flex items-center gap-3 min-w-0">
             <button
               onClick={() => setIsMobileMenuOpen(true)}
-              className="md:hidden p-1.5 rounded-xl bg-white/60 dark:bg-slate-900/60 backdrop-blur-md text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer border border-white/60 dark:border-white/10 shadow-sm"
+              aria-label="Open menu"
+              className="md:hidden p-2 -ml-1 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition-colors"
             >
               <Menu className="w-5 h-5" />
             </button>
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-emerald-500 via-teal-500 to-emerald-600 flex items-center justify-center shadow-md shadow-emerald-500/30 text-white shrink-0 border border-white/30">
-                <ChefHat className="w-4 h-4 text-white" />
-              </div>
-              <div className="flex flex-col sm:flex-row sm:items-center sm:gap-2">
-                <span className="font-extrabold text-slate-900 dark:text-white text-sm md:text-base tracking-tight leading-tight">
-                  SmartFridge Chef
-                </span>
-                <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 dark:text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-full backdrop-blur-md">
-                  <Sparkles className="w-3 h-3 text-emerald-600 dark:text-emerald-400" /> Zero Food Waste AI
-                </span>
-              </div>
+            <div className="flex items-center gap-2 text-sm min-w-0">
+              <span className="font-semibold text-slate-500 dark:text-slate-400 whitespace-nowrap shrink-0 hidden sm:inline">
+                Fridge-to-Feast
+              </span>
+              <span className="text-slate-300 dark:text-slate-600 hidden sm:inline" aria-hidden="true">
+                /
+              </span>
+              <span className="font-semibold text-slate-900 dark:text-slate-100 truncate">
+                {pageTitleMap[currentPage]}
+              </span>
+              <span className="text-slate-300 dark:text-slate-700 hidden lg:inline" aria-hidden="true">
+                ·
+              </span>
+              <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums whitespace-nowrap hidden lg:inline">
+                {ingredients.length} items tracked
+              </span>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
-            {/* Language Selector Header Button */}
+          <div className="flex items-center gap-2 shrink-0">
+            {/* Language Selector */}
             <button
               id="btn-header-language"
               type="button"
               onClick={() => setIsLanguageModalOpen(true)}
-              className="px-2.5 py-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 hover:text-emerald-950 dark:hover:text-white border border-emerald-500/30 backdrop-blur-md flex items-center gap-1.5 text-xs font-semibold transition-all cursor-pointer shadow-sm"
-              title="Select Indian Language"
+              className="px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-white flex items-center gap-1.5 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              title="Select language"
             >
-              <span className="text-sm">{currentLangMeta.flag}</span>
-              <span className="hidden sm:inline font-bold">{currentLangMeta.nativeName}</span>
-              <span className="sm:hidden text-[10px] font-bold">{currentLangMeta.code.toUpperCase()}</span>
+              <Globe className="w-3.5 h-3.5 text-slate-400" />
+              <span className="hidden sm:inline">{currentLangMeta.nativeName}</span>
+              <span className="sm:hidden uppercase">{currentLangMeta.code}</span>
             </button>
 
-            {/* Interactive Demo Tour trigger */}
+            {/* Quick Tour */}
             <button
               id="btn-header-interactive-tour"
               type="button"
               onClick={() => setIsTourOpen(true)}
-              className="px-2.5 py-1.5 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 text-sky-800 dark:text-sky-300 hover:text-sky-950 dark:hover:text-white border border-sky-500/30 backdrop-blur-md flex items-center gap-1.5 text-xs font-semibold transition-all cursor-pointer shadow-sm"
-              title="See Interactive Demo & Tour"
+              className="hidden sm:flex px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-white items-center gap-1.5 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              title="Open interactive tour"
             >
-              <Play className="w-3.5 h-3.5 fill-sky-600/30 dark:fill-sky-400/30 text-sky-600 dark:text-sky-400" />
-              <span className="hidden sm:inline">How it Works</span>
+              <Play className="w-3.5 h-3.5 text-slate-400" />
+              <span>Tour</span>
             </button>
 
-            {/* Quick Theme Toggle */}
+            {/* Theme Toggle */}
             <button
               id="btn-quick-theme-toggle"
               type="button"
               onClick={toggleTheme}
-              className="px-2.5 py-1.5 rounded-xl bg-white/60 hover:bg-white/80 dark:bg-slate-900/60 dark:hover:bg-slate-800/80 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white border border-white/60 dark:border-white/10 backdrop-blur-md flex items-center gap-2 text-xs font-semibold transition-all cursor-pointer shadow-sm"
-              title={`Switch to ${effectiveTheme === "dark" ? "Light" : "Dark"} Mode`}
+              aria-label={`Switch to ${effectiveTheme === "dark" ? "light" : "dark"} mode`}
+              className="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer shrink-0"
+              title={`Switch to ${effectiveTheme === "dark" ? "light" : "dark"} mode`}
             >
               {effectiveTheme === "dark" ? (
-                <>
-                  <Sun className="w-4 h-4 text-amber-400 animate-fadeIn" />
-                  <span className="hidden sm:inline">Light Mode</span>
-                </>
+                <Sun className="w-4 h-4 text-amber-400" />
               ) : (
-                <>
-                  <Moon className="w-4 h-4 text-sky-600 animate-fadeIn" />
-                  <span className="hidden sm:inline">Dark Mode</span>
-                </>
+                <Moon className="w-4 h-4 text-slate-600" />
               )}
             </button>
 
-            <span className="text-[11px] font-bold text-emerald-800 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 backdrop-blur-md px-2.5 py-1 rounded-xl">
-              {ingredients.length} {t.itemsInFridge ? t.itemsInFridge.split(" ")[0] : "items"}
-            </span>
+            {/* Single Primary Header Action */}
+            <button
+              type="button"
+              onClick={() => handleNavigate("upload")}
+              className="ml-1 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-400 text-white dark:text-slate-950 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            >
+              Scan Fridge
+            </button>
           </div>
         </header>
 
         {/* Scrollable View Area */}
-        <main className="flex-1 overflow-y-auto p-4 md:p-8 max-w-7xl w-full mx-auto">
+        <main
+          key={currentPage}
+          className="flex-1 overflow-y-auto px-4 py-6 md:px-8 md:py-8 max-w-[1320px] w-full mx-auto animate-fadeIn"
+        >
           {currentPage === "dashboard" && (
             <DashboardView
               ingredients={ingredients}
